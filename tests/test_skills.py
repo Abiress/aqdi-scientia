@@ -54,6 +54,14 @@ def test_skill_install_remove_and_execute(tmp_path: Path) -> None:
     assert res_dna["success"] is True
     assert res_dna["output"]["metrics"]["gc_content_percent"] == 100.0
 
+    res_c14 = reg.execute_skill("radiocarbon-dating-interpretation", {"c14_fraction_remaining": 0.5})
+    assert res_c14["success"] is True
+    assert res_c14["output"]["metrics"]["radiocarbon_age_years_bp"] == 5730.0
+
+    res_env = reg.execute_skill("carbon-footprint-analysis", {"co2_ppm": 280.0, "co2_ref_ppm": 280.0})
+    assert res_env["success"] is True
+    assert res_env["output"]["metrics"]["radiative_forcing_w_m2"] == 0.0
+
     rem = reg.remove_skill("quantum-mechanics")
     assert rem["removed"] is True
     assert "quantum-mechanics" not in reg.list_installed_skills()

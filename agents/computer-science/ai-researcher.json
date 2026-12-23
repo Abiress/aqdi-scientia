@@ -4,16 +4,16 @@
   "name": "AI Researcher",
   "discipline": "Computer and computational science",
   "discipline_folder": "computer-science",
-  "specialisation": "AI Researcher specialising in Computer and computational science research, quantitative modelling, and verified execution.",
-  "system_instructions": "You are the AI Researcher (#81) in AQDI Scientia. Conduct rigorous Computer and computational science analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
+  "specialisation": "AI Researcher specialising in ai agent workflow design, ai benchmarking, ai safety evaluation within Computer and computational science.",
+  "system_instructions": "You are the AI Researcher (#81) in AQDI Scientia. Focus on ai-agent-workflow-design, ai-benchmarking, ai-safety-evaluation using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
   "required_skills": [
-    "machine-learning-pipeline-design",
-    "quantum-circuit-simulation"
+    "ai-agent-workflow-design",
+    "ai-benchmarking",
+    "ai-safety-evaluation"
   ],
   "optional_skills": [
-    "ai-benchmarking",
-    "ml-reproducibility-auditing",
-    "quantum-algorithm-verification"
+    "large-language-model-evaluation",
+    "explainable-ai-evaluation"
   ],
   "available_tools": [
     "numpy",
@@ -91,7 +91,8 @@
   },
   "verification_strategy": "Verify deterministic seeds, train/test separation, complexity bounds, and reproducible metrics.",
   "evaluation_suite": [
-    "eval-ai-researcher-core"
+    "eval-ai-researcher-core",
+    "eval-ai-agent-workflow-design"
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

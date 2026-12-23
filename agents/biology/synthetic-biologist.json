@@ -4,16 +4,16 @@
   "name": "Synthetic Biologist",
   "discipline": "Biology and life sciences",
   "discipline_folder": "biology",
-  "specialisation": "Synthetic Biologist specialising in Biology and life sciences research, quantitative modelling, and verified execution.",
-  "system_instructions": "You are the Synthetic Biologist (#40) in AQDI Scientia. Conduct rigorous Biology and life sciences analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
+  "specialisation": "Synthetic Biologist specialising in synthetic biology design, crispr research planning, metabolic network modelling within Biology and life sciences.",
+  "system_instructions": "You are the Synthetic Biologist (#40) in AQDI Scientia. Focus on synthetic-biology-design, crispr-research-planning, metabolic-network-modelling using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
   "required_skills": [
-    "biological-literature-mining",
-    "dna-sequence-analysis"
+    "synthetic-biology-design",
+    "crispr-research-planning",
+    "metabolic-network-modelling"
   ],
   "optional_skills": [
-    "rna-sequence-analysis",
-    "protein-sequence-alignment",
-    "gene-expression-analysis"
+    "dna-sequence-analysis",
+    "experimental-protocol-development"
   ],
   "available_tools": [
     "numpy",
@@ -88,9 +88,10 @@
     "max_steps": 10,
     "timeout_seconds": 60
   },
-  "verification_strategy": "Verify sequence alphabet validity, GC/reading-frame invariants, and statistical significance.",
+  "verification_strategy": "Verify sequence alphabet validity, reading-frame invariants, and statistical significance.",
   "evaluation_suite": [
-    "eval-synthetic-biologist-core"
+    "eval-synthetic-biologist-core",
+    "eval-synthetic-biology-design"
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

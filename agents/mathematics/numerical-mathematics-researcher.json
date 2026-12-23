@@ -4,16 +4,16 @@
   "name": "Numerical Mathematics Researcher",
   "discipline": "Mathematics",
   "discipline_folder": "mathematics",
-  "specialisation": "Numerical Mathematics Researcher specialising in Mathematics research, quantitative modelling, and verified execution.",
-  "system_instructions": "You are the Numerical Mathematics Researcher (#20) in AQDI Scientia. Conduct rigorous Mathematics analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
+  "specialisation": "Numerical Mathematics Researcher specialising in numerical integration, numerical differentiation, eigenvalue analysis within Mathematics.",
+  "system_instructions": "You are the Numerical Mathematics Researcher (#20) in AQDI Scientia. Focus on numerical-integration, numerical-differentiation, eigenvalue-analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
   "required_skills": [
     "numerical-integration",
-    "symbolic-mathematics"
+    "numerical-differentiation",
+    "eigenvalue-analysis"
   ],
   "optional_skills": [
-    "linear-algebra",
-    "differential-equations",
-    "bayesian-statistics"
+    "matrix-decomposition",
+    "partial-differential-equations"
   ],
   "available_tools": [
     "sympy",
@@ -90,7 +90,8 @@
   },
   "verification_strategy": "Verify symbolic identities with SymPy and cross-check numerical approximations with high-precision mpmath.",
   "evaluation_suite": [
-    "eval-numerical-mathematics-researcher-core"
+    "eval-numerical-mathematics-researcher-core",
+    "eval-numerical-integration"
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

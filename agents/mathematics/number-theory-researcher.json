@@ -4,16 +4,16 @@
   "name": "Number Theory Researcher",
   "discipline": "Mathematics",
   "discipline_folder": "mathematics",
-  "specialisation": "Number Theory Researcher specialising in Mathematics research, quantitative modelling, and verified execution.",
-  "system_instructions": "You are the Number Theory Researcher (#14) in AQDI Scientia. Conduct rigorous Mathematics analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
+  "specialisation": "Number Theory Researcher specialising in number theory, prime number research, symbolic mathematics within Mathematics.",
+  "system_instructions": "You are the Number Theory Researcher (#14) in AQDI Scientia. Focus on number-theory, prime-number-research, symbolic-mathematics using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
   "required_skills": [
-    "bayesian-statistics",
-    "numerical-integration"
+    "number-theory",
+    "prime-number-research",
+    "symbolic-mathematics"
   ],
   "optional_skills": [
-    "symbolic-mathematics",
-    "linear-algebra",
-    "differential-equations"
+    "algebraic-equation-solving",
+    "mathematical-proof-verification"
   ],
   "available_tools": [
     "sympy",
@@ -90,7 +90,8 @@
   },
   "verification_strategy": "Verify symbolic identities with SymPy and cross-check numerical approximations with high-precision mpmath.",
   "evaluation_suite": [
-    "eval-number-theory-researcher-core"
+    "eval-number-theory-researcher-core",
+    "eval-number-theory"
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

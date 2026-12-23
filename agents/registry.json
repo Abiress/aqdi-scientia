@@ -1,6 +1,6 @@
 {
   "name": "AQDI Scientia Agent Registry",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "total_agents": 100,
   "agents": [
     {

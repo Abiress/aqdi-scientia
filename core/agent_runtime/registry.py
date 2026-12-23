@@ -81,29 +81,77 @@ class AgentRegistry:
         return self._agents.get(agent_id)
 
     def select_for_question(self, question: str, max_agents: int = 3) -> list[AgentProfile]:
-        """Select relevant specialist agents for a research question using keyword & discipline matching."""
+        """Select relevant specialist agents using weighted keyword, stem, and skill matching."""
         if not self._agents:
             self.load()
         q_lower = question.lower()
+        q_tokens = {t.strip(".,?!:;()[]{}") for t in q_lower.split() if len(t) > 3}
+
+        # Expand key scientific concepts for accurate cross-disciplinary routing
+        expansions: dict[str, set[str]] = {
+            "thermal": {"thermodynamic", "thermodynamics", "heat", "condensed", "solid"},
+            "conductivity": {"condensed", "solid", "materials", "semiconductor", "electronic"},
+            "material": {"materials", "crystal", "condensed", "solid"},
+            "quantum": {"quantum", "qubit", "entanglement"},
+            "gene": {"genetic", "genomics", "dna", "rna"},
+            "climate": {"climatologist", "atmospheric", "greenhouse", "carbon"},
+        }
+        expanded_tokens = set(q_tokens)
+        for tok in q_tokens:
+            for key, syns in expansions.items():
+                if tok.startswith(key):
+                    expanded_tokens |= syns
+
+        def _token_match(a_tok: str, b_tok: str) -> bool:
+            if a_tok == b_tok:
+                return True
+            if len(a_tok) >= 5 and len(b_tok) >= 5:
+                return a_tok.startswith(b_tok[:5]) or b_tok.startswith(a_tok[:5])
+            return False
+
         scored: list[tuple[int, AgentProfile]] = []
         for agent in self._agents.values():
             score = 0
-            for token in (
-                agent.name.lower().split()
-                + agent.discipline.lower().split()
-                + agent.specialisation.lower().split()
-            ):
-                if len(token) > 3 and token in q_lower:
+            if agent.name.lower() in q_lower:
+                score += 6
+            agent_tokens = {
+                t.strip(".,?!:;()[]{}")
+                for t in (agent.name + " " + agent.discipline + " " + agent.specialisation).lower().split()
+                if len(t) > 3
+            }
+            for qt in expanded_tokens:
+                if any(_token_match(qt, at) for at in agent_tokens):
                     score += 2
-            for skill in agent.required_skills + agent.optional_skills:
-                for part in skill.split("-"):
-                    if len(part) > 3 and part in q_lower:
+            for skill in agent.required_skills:
+                skill_tokens = {p for p in skill.split("-") if len(p) > 3}
+                for qt in expanded_tokens:
+                    if any(_token_match(qt, st) for st in skill_tokens):
+                        score += 3
+            for skill in agent.optional_skills:
+                skill_tokens = {p for p in skill.split("-") if len(p) > 3}
+                for qt in expanded_tokens:
+                    if any(_token_match(qt, st) for st in skill_tokens):
                         score += 1
             if score > 0:
                 scored.append((score, agent))
 
         scored.sort(key=lambda item: (-item[0], item[1].number))
-        selected = [a for _, a in scored[:max_agents]]
+        selected: list[AgentProfile] = []
+        seen_disciplines: set[str] = set()
+        # First pass: encourage cross-disciplinary diversity among top matches
+        for _, agent in scored:
+            if agent.discipline_folder not in seen_disciplines:
+                selected.append(agent)
+                seen_disciplines.add(agent.discipline_folder)
+                if len(selected) >= max_agents:
+                    break
+        # Second pass: fill remaining slots with highest-scoring specialists
+        if len(selected) < max_agents:
+            for _, agent in scored:
+                if agent not in selected:
+                    selected.append(agent)
+                    if len(selected) >= max_agents:
+                        break
         if not selected and "interdisciplinary-discovery-scientist" in self._agents:
             selected = [self._agents["interdisciplinary-discovery-scientist"]]
         return selected

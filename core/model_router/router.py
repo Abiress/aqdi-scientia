@@ -1,10 +1,20 @@
-"""Provider-independent Model Router with local-first and offline support."""
+"""Provider-independent Model Router with local-first, capability negotiation, and offline support."""
 
 from __future__ import annotations
 
+import time
+from typing import Any
+
+from core.audit.logger import record_audit_event
 from core.config.settings import get_settings
 from core.database.models import ModelConfigRecord, get_session
-from providers.base.adapter import BaseModelProvider, GenerateRequest, GenerateResponse, ModelInfo
+from providers.base.adapter import (
+    BaseModelProvider,
+    GenerateRequest,
+    GenerateResponse,
+    ModelCapabilities,
+    ModelInfo,
+)
 from providers.cloud_and_hf import (
     AnthropicProvider,
     GeminiProvider,
@@ -20,7 +30,8 @@ from providers.vllm.provider import VLLMProvider
 class ModelRouter:
     """Routes inference requests across local and optional online providers."""
 
-    def __init__(self) -> None:
+    def __init__(self, database_url: str | None = None) -> None:
+        self.database_url = database_url
         self.providers: dict[str, BaseModelProvider] = {
             "ollama": OllamaProvider(),
             "llama_cpp": LlamaCppProvider(),
@@ -59,19 +70,23 @@ class ModelRouter:
         provider: str,
         model_name: str,
         license_name: str = "unknown",
+        capabilities: ModelCapabilities | None = None,
         database_url: str | None = None,
-    ) -> dict[str, str | bool]:
+    ) -> dict[str, Any]:
         """Persist active model configuration in the local database."""
         if provider not in self.providers:
             raise ValueError(f"Unknown provider: {provider}")
         prov = self.providers[provider]
-        with get_session(database_url) as session:
+        caps = (capabilities or ModelCapabilities(structured_output=True, tool_calling=True)).model_dump()
+        db_url = database_url or self.database_url
+        with get_session(db_url) as session:
             session.query(ModelConfigRecord).update({ModelConfigRecord.is_active: False})
             record = ModelConfigRecord(
                 provider=provider,
                 model_name=model_name,
                 is_local=prov.is_local,
                 is_active=True,
+                capabilities=caps,
                 license_name=license_name,
             )
             session.add(record)
@@ -81,11 +96,13 @@ class ModelRouter:
             "model_name": model_name,
             "is_local": prov.is_local,
             "license_name": license_name,
+            "capabilities": caps,
         }
 
-    def get_active_model(self, database_url: str | None = None) -> dict[str, str | bool] | None:
+    def get_active_model(self, database_url: str | None = None) -> dict[str, Any] | None:
         """Retrieve currently active model configuration."""
-        with get_session(database_url) as session:
+        db_url = database_url or self.database_url
+        with get_session(db_url) as session:
             rec = (
                 session.query(ModelConfigRecord)
                 .filter(ModelConfigRecord.is_active.is_(True))
@@ -99,18 +116,22 @@ class ModelRouter:
                 "model_name": rec.model_name,
                 "is_local": rec.is_local,
                 "license_name": rec.license_name,
+                "capabilities": rec.capabilities or {},
             }
 
-    def generate(
+    def negotiate_provider(
         self,
         request: GenerateRequest,
         preferred_provider: str | None = None,
-    ) -> GenerateResponse:
-        """Route a generation request respecting offline mode and fallback order."""
+    ) -> tuple[BaseModelProvider, ModelInfo]:
+        """Select a provider and verify capability compatibility before execution."""
         settings = get_settings()
+        active = self.get_active_model()
         order: list[str] = []
         if preferred_provider and preferred_provider in self.providers:
             order.append(preferred_provider)
+        elif active and active.get("provider") in self.providers:
+            order.append(str(active["provider"]))
 
         if settings.execution_mode == "online_preferred" and not settings.offline_mode:
             order.extend(["openai", "anthropic", "google", "openrouter", "ollama", "llama_cpp", "vllm"])
@@ -118,23 +139,57 @@ class ModelRouter:
             order.extend(["ollama", "llama_cpp", "vllm", "openai", "anthropic", "google", "openrouter"])
 
         seen: set[str] = set()
-        last_error: Exception | None = None
+        rejection_reasons: list[str] = []
         for name in order:
             if name in seen:
                 continue
             seen.add(name)
             prov = self.providers[name]
             if settings.offline_mode and not prov.is_local:
+                rejection_reasons.append(f"{name}: blocked by offline_mode")
                 continue
             if not prov.is_available():
-                continue
-            try:
-                return prov.generate(request)
-            except Exception as exc:
-                last_error = exc
+                rejection_reasons.append(f"{name}: unavailable")
                 continue
 
+            models = prov.list_models()
+            candidate = next(
+                (m for m in models if m.model_id == request.model_id),
+                models[0] if models else ModelInfo(
+                    provider=name,
+                    model_id=request.model_id,
+                    is_local=prov.is_local,
+                    capabilities=ModelCapabilities(structured_output=True, tool_calling=True),
+                ),
+            )
+            ok, reason = prov.supports_requirements(candidate, request)
+            if ok:
+                return prov, candidate
+            rejection_reasons.append(f"{name}: {reason}")
+
         raise RuntimeError(
-            f"No available model provider could fulfill request (offline_mode={settings.offline_mode}). "
-            f"Last error: {last_error}"
+            f"No compatible model provider found (offline_mode={settings.offline_mode}). "
+            f"Details: {'; '.join(rejection_reasons)}"
         )
+
+    def generate(
+        self,
+        request: GenerateRequest,
+        preferred_provider: str | None = None,
+    ) -> GenerateResponse:
+        """Route a generation request with capability negotiation, fallback, and audit logging."""
+        prov, model_info = self.negotiate_provider(request, preferred_provider=preferred_provider)
+        effective_req = request.model_copy(update={"model_id": model_info.model_id})
+        start = time.monotonic()
+        resp = prov.generate(effective_req)
+        duration = round(time.monotonic() - start, 3)
+
+        record_audit_event(
+            event_type="model_inference",
+            actor="model_router",
+            action=f"{prov.name}:{model_info.model_id}",
+            status="success",
+            details={"duration_seconds": duration, "usage": resp.usage},
+            database_url=self.database_url,
+        )
+        return resp

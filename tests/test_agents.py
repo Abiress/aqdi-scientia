@@ -31,4 +31,9 @@ def test_agent_selection_for_thermal_conductivity() -> None:
     selected = agent_reg.select_for_question(
         "Investigate whether a proposed material could have unusual thermal conductivity."
     )
-    assert len(selected) >= 1
+    assert len(selected) == 3
+    disciplines = {a.discipline_folder for a in selected}
+    assert len(disciplines) >= 2
+    astro = agent_reg.get_agent("astrobiologist")
+    assert astro is not None
+    assert "astrobiology-literature-review" in astro.required_skills

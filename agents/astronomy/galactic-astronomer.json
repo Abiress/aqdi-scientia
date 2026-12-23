@@ -4,15 +4,15 @@
   "name": "Galactic Astronomer",
   "discipline": "Astronomy and space",
   "discipline_folder": "astronomy",
-  "specialisation": "Galactic Astronomer specialising in Astronomy and space research, quantitative modelling, and verified execution.",
-  "system_instructions": "You are the Galactic Astronomer (#66) in AQDI Scientia. Conduct rigorous Astronomy and space analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
+  "specialisation": "Galactic Astronomer specialising in galaxy classification, astronomical catalogue analysis, n body simulation within Astronomy and space.",
+  "system_instructions": "You are the Galactic Astronomer (#66) in AQDI Scientia. Focus on galaxy-classification, astronomical-catalogue-analysis, n-body-simulation using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
   "required_skills": [
-    "orbital-mechanics",
-    "celestial-mechanics"
+    "galaxy-classification",
+    "astronomical-catalogue-analysis",
+    "n-body-simulation"
   ],
   "optional_skills": [
-    "cosmological-parameter-estimation",
-    "exoplanet-detection-analysis",
+    "dark-matter-research",
     "astrometric-calculations"
   ],
   "available_tools": [
@@ -90,7 +90,8 @@
   },
   "verification_strategy": "Verify Keplerian/relativistic invariants, epoch references, and observational uncertainties.",
   "evaluation_suite": [
-    "eval-galactic-astronomer-core"
+    "eval-galactic-astronomer-core",
+    "eval-galaxy-classification"
   ],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
