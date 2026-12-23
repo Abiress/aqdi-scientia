@@ -45,7 +45,12 @@ def test_discipline_inference_for_diverse_projects() -> None:
     battery_discs = agent_reg.infer_disciplines(
         "Design a solid-state lithium battery electrolyte with high ionic conductivity"
     )
-    assert "chemistry" in battery_discs
+    assert "materials-science" in battery_discs
+
+    econ_discs = agent_reg.infer_disciplines(
+        "Optimize supply chain portfolio risk and linear programming"
+    )
+    assert "economics" in econ_discs
 
     bio_agents = agent_reg.select_for_question(
         "Analyze CRISPR gene editing and protein folding stability"

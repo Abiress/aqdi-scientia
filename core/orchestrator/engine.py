@@ -357,18 +357,23 @@ class MultiAgentOrchestrator:
 
         if all_fields:
             all_agents = self.agent_registry.list_agents()
-            # Pick one representative specialist from each of the 10 scientific disciplines
-            by_discipline: dict[str, AgentProfile] = {}
-            for agent in all_agents:
-                if agent.discipline_folder not in by_discipline:
-                    by_discipline[agent.discipline_folder] = agent
-            chosen = list(by_discipline.values())
-            selected_ids = [a.agent_id for a in chosen]
-            activated: list[str] = []
-            for a in chosen:
-                for s in a.required_skills[:1]:
-                    if s not in activated:
-                        activated.append(s)
+            all_skills = self.skill_registry.list_skills()
+            # Engage one representative skill from all 20 scientific disciplines and matching agents
+            first_skill_per_cat: dict[str, str] = {}
+            for s in all_skills:
+                if s.category_folder not in first_skill_per_cat:
+                    first_skill_per_cat[s.category_folder] = s.skill_id
+            activated = list(first_skill_per_cat.values())
+
+            selected_ids: list[str] = []
+            for a in all_agents:
+                if any(req in activated for req in a.required_skills) or a.discipline_folder not in {
+                    self.agent_registry.get_agent(aid).discipline_folder  # type: ignore[union-attr]
+                    for aid in selected_ids
+                }:
+                    selected_ids.append(a.agent_id)
+                if len(selected_ids) >= 20:
+                    break
             with get_session(self.database_url) as session:
                 db_proj = session.get(ResearchProject, research_id)
                 assert db_proj is not None

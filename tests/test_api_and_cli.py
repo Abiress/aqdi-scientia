@@ -91,7 +91,7 @@ def test_fastapi_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
     assert solve_resp.status_code == 200
     solve_data = solve_resp.json()
     assert solve_data["status"] == "completed"
-    assert len(solve_data["selected_agents"]) == 10
+    assert len(solve_data["activated_skills"]) == 20
     assert "novelty_assessment" in solve_data["results"]
 
     status_resp = client.get("/api/v1/system/status")

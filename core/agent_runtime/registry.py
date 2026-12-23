@@ -81,19 +81,29 @@ class AgentRegistry:
         return self._agents.get(agent_id)
 
     def infer_disciplines(self, question: str) -> list[str]:
-        """Infer which scientific discipline folders are needed for a natural-language project."""
+        """Infer which of the 20 scientific disciplines are needed for a natural-language project."""
         q_lower = question.lower()
         discipline_keywords: dict[str, set[str]] = {
-            "physics": {"physics", "quantum", "photon", "laser", "plasma", "nuclear", "relativity", "thermodynamic", "thermal", "phonon", "superconduct", "condensed", "fluid", "optics", "particle"},
+            "physics": {"physics", "photon", "laser", "plasma", "nuclear", "relativity", "thermodynamic", "thermal", "phonon", "condensed", "fluid", "optics", "particle", "mechanics"},
             "mathematics": {"math", "algebra", "calculus", "equation", "integral", "derivative", "matrix", "eigenvalue", "topology", "prime", "probability", "bayesian", "theorem", "proof", "optimization"},
-            "chemistry": {"chemistry", "chemical", "molecule", "molecular", "reaction", "catalyst", "catalysis", "battery", "electrolyte", "electrode", "polymer", "crystal", "solvent", "spectroscopy", "synthesis"},
+            "chemistry": {"chemistry", "chemical", "molecule", "molecular", "reaction", "catalyst", "catalysis", "solvent", "spectroscopy", "synthesis", "nmr", "chromatography", "electrochemistry"},
             "biology": {"biology", "dna", "rna", "gene", "genetic", "genome", "protein", "crispr", "cell", "microbe", "virus", "immune", "phylogenetic", "evolution", "enzyme"},
-            "medicine": {"medicine", "clinical", "drug", "pharma", "disease", "patient", "tumor", "cancer", "epidemiology", "brain", "neural", "neuron", "radiology", "biomarker", "vaccine"},
-            "earth-sciences": {"earth", "geology", "seismic", "earthquake", "volcano", "ocean", "climate", "atmosphere", "hydrology", "groundwater", "glacier", "fossil", "mineral", "soil"},
+            "medicine": {"medicine", "clinical", "drug", "pharma", "disease", "patient", "tumor", "cancer", "epidemiology", "radiology", "biomarker", "vaccine", "pathology", "toxicology"},
             "astronomy": {"astronomy", "space", "orbit", "orbital", "planet", "exoplanet", "star", "stellar", "galaxy", "cosmology", "black hole", "telescope", "solar", "gravitational wave", "astrobiology"},
-            "engineering": {"engineering", "mechanical", "electrical", "circuit", "robot", "robotics", "aerospace", "aircraft", "bridge", "structural", "finite element", "hvac", "turbine", "semiconductor", "nanotech"},
-            "computer-science": {"ai", "machine learning", "deep learning", "neural network", "transformer", "llm", "vision", "nlp", "cybersecurity", "distributed", "qubit", "quantum computing", "algorithm"},
-            "interdisciplinary": {"archaeology", "radiocarbon", "anthropology", "agriculture", "crop", "food", "veterinary", "economics", "finance", "supply chain", "complex system", "network science"},
+            "earth-sciences": {"earth", "geology", "seismic", "earthquake", "volcano", "ocean", "atmosphere", "hydrology", "groundwater", "mineral", "paleontology", "fossil", "tectonic"},
+            "engineering": {"engineering", "mechanical", "electrical", "circuit", "robot", "robotics", "aerospace", "aircraft", "bridge", "structural", "finite element", "hvac", "turbine", "semiconductor"},
+            "artificial-intelligence": {"ai", "machine learning", "deep learning", "neural network", "transformer", "llm", "vision", "nlp", "reinforcement learning", "federated", "rag", "fine-tuning"},
+            "quantum-computing": {"quantum", "qubit", "qft", "shor", "grover", "vqe", "qaoa", "quantum circuit", "entanglement", "quantum error", "quantum cryptography"},
+            "materials-science": {"material", "materials", "crystal", "alloy", "ceramic", "composite", "nanomaterial", "nanoparticle", "superconduct", "battery", "electrolyte", "corrosion", "xrd"},
+            "environment": {"environment", "climate", "carbon", "greenhouse", "biodiversity", "ecosystem", "deforestation", "air quality", "water quality", "pollution", "sustainability", "life cycle"},
+            "agriculture": {"agriculture", "crop", "soil", "plant", "irrigation", "fertilizer", "pest", "food", "fermentation", "nutrition", "shelf-life", "breeding"},
+            "archaeology": {"archaeology", "artifact", "inscription", "epigraphic", "paleographic", "radiocarbon", "isotope", "civilization", "heritage", "manuscript", "historical"},
+            "economics": {"economics", "finance", "econometric", "macroeconomic", "microeconomic", "game theory", "portfolio", "risk", "supply chain", "linear programming", "forecasting"},
+            "neuroscience": {"neuroscience", "eeg", "meg", "fmri", "brain", "neural", "neuron", "synaptic", "cognitive", "memory", "attention", "circadian", "sleep", "psychiatry"},
+            "scientific-computing": {"statistics", "statistical", "data cleaning", "imputation", "regression", "time series", "anomaly", "outlier", "uncertainty", "sensitivity", "hpc", "parallel"},
+            "research": {"literature", "citation", "doi", "systematic review", "meta-analysis", "peer review", "manuscript", "bibliometric", "novelty", "patent", "hypothesis"},
+            "laboratory": {"laboratory", "lab", "calibration", "instrument", "sample", "protocol", "control group", "biosafety", "quality control", "sensor"},
+            "interdisciplinary": {"interdisciplinary", "cross-disciplinary", "knowledge graph", "complex system", "emergent", "network science", "information theory", "digital twin", "scaling law"},
         }
         scores: list[tuple[int, str]] = []
         for disc, kws in discipline_keywords.items():
@@ -103,13 +113,38 @@ class AgentRegistry:
         scores.sort(key=lambda item: -item[0])
         return [disc for _, disc in scores]
 
+    # Map the 20 skill disciplines to the 10 agent directory groups
+    _DISCIPLINE_TO_AGENT_FOLDER: dict[str, str] = {
+        "physics": "physics",
+        "mathematics": "mathematics",
+        "chemistry": "chemistry",
+        "biology": "biology",
+        "medicine": "medicine",
+        "astronomy": "astronomy",
+        "earth-sciences": "earth-sciences",
+        "engineering": "engineering",
+        "artificial-intelligence": "computer-science",
+        "quantum-computing": "computer-science",
+        "materials-science": "chemistry",
+        "environment": "earth-sciences",
+        "agriculture": "interdisciplinary",
+        "archaeology": "interdisciplinary",
+        "economics": "interdisciplinary",
+        "neuroscience": "medicine",
+        "scientific-computing": "computer-science",
+        "research": "interdisciplinary",
+        "laboratory": "chemistry",
+        "interdisciplinary": "interdisciplinary",
+    }
+
     def select_for_question(self, question: str, max_agents: int = 3) -> list[AgentProfile]:
-        """Select relevant specialist agents using discipline inference, stem matching, and skill matching."""
+        """Select relevant specialist agents using 20-discipline inference, stem matching, and skill matching."""
         if not self._agents:
             self.load()
         q_lower = question.lower()
         q_tokens = {t.strip(".,?!:;()[]{}") for t in q_lower.split() if len(t) > 3}
-        inferred_disciplines = set(self.infer_disciplines(question))
+        inferred_20 = self.infer_disciplines(question)
+        inferred_folders = {self._DISCIPLINE_TO_AGENT_FOLDER.get(d, d) for d in inferred_20}
 
         # Expand key scientific concepts for accurate cross-disciplinary routing
         expansions: dict[str, set[str]] = {
@@ -140,7 +175,7 @@ class AgentRegistry:
         scored: list[tuple[int, AgentProfile]] = []
         for agent in self._agents.values():
             score = 0
-            if agent.discipline_folder in inferred_disciplines:
+            if agent.discipline_folder in inferred_folders:
                 score += 4
             if agent.name.lower() in q_lower:
                 score += 6
