@@ -51,6 +51,10 @@ AQDI Scientia (`aqdi-scientia`) is an open-source, model-independent, multi-agen
 
 ## How It Works
 
+<div align="center">
+  <img src="docs/images/scientia-dashboard.png" alt="AQDI Scientia Command Centre Dashboard" width="90%" />
+</div>
+
 ```mermaid
 flowchart TD
     U["Researcher Prompt & Optional Dataset Upload"] -->|"human_approved=true + SHA-256"| O["Multi-Agent Orchestrator"]
