@@ -45,6 +45,46 @@ console = Console()
 
 
 @app.command()
+def solve(
+    command: str = typer.Argument(..., help="Any scientific question, discovery goal, or research command"),
+    all_fields: bool = typer.Option(False, "--all-fields", help="Engage specialists from all 10 scientific disciplines"),
+    file: Path | None = typer.Option(None, "--file", help="Optional dataset file (CSV, JSON, FASTA, TXT)"),
+    approve_file: bool = typer.Option(False, "--approve-file", help="Explicitly approve uploading and processing --file"),
+    out: Path | None = typer.Option(None, "--out", help="Optional Markdown report output path"),
+) -> None:
+    """Solve, discover, and update a research workspace from a single command."""
+    init_db()
+    orch = MultiAgentOrchestrator()
+    try:
+        res = orch.solve_command(
+            command=command,
+            all_fields=all_fields,
+            file_path=file,
+            human_approved_file=approve_file,
+        )
+    except PermissionError as exc:
+        console.print(f"[red]Permission required:[/red] {exc}")
+        raise typer.Exit(code=1)
+
+    novelty = res.get("results", {}).get("novelty_assessment", {})
+    console.print(f"[bold green]Solved Research {res['id']}[/bold green]")
+    console.print(f"Selected Agents ({len(res['selected_agents'])}): {', '.join(res['selected_agents'])}")
+    console.print(f"Executed Skills: {len(res['results'].get('skill_outputs', {}))}")
+    console.print(f"Novelty Verdict: [cyan]{novelty.get('verdict', 'UNKNOWN')}[/cyan] — {novelty.get('confidence_note', '')}")
+
+    if out:
+        md = (
+            f"# {res['title']} ({res['id']})\n\n"
+            f"**Command:** {res['question']}\n\n"
+            f"**Agents:** {', '.join(res['selected_agents'])}\n\n"
+            f"**Novelty Verdict:** {novelty.get('verdict', 'UNKNOWN')}\n\n"
+            f"## Results\n```json\n{json.dumps(res['results'], indent=2)}\n```\n"
+        )
+        out.write_text(md, encoding="utf-8")
+        console.print(f"[green]Report saved to {out}[/green]")
+
+
+@app.command()
 def doctor() -> None:
     """Check AQDI Scientia environment, database, registries, tools, and providers."""
     init_db()

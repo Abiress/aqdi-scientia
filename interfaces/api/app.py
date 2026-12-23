@@ -81,6 +81,12 @@ class NoveltyCheckRequest(BaseModel):
     similarity_threshold: float = 0.35
 
 
+class SolveRequest(BaseModel):
+    command: str
+    all_fields: bool = False
+    local_reference_titles: list[str] = Field(default_factory=list)
+
+
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "service": "aqdi-scientia", "version": "0.2.0"}
@@ -265,6 +271,17 @@ def verify_claim(body: VerificationRequest) -> dict[str, Any]:
             raise HTTPException(status_code=400, detail="computed and expected required for numerical verification")
         return verify_numerical_tolerance(body.computed, body.expected, rel_tol=body.rel_tol).model_dump()
     raise HTTPException(status_code=400, detail="Unsupported verification mode")
+
+
+@app.post("/api/v1/solve", dependencies=[Depends(require_api_key)])
+def solve_command_api(body: SolveRequest) -> dict[str, Any]:
+    """One-command solve & discovery across selected specialists or all 10 scientific disciplines."""
+    init_db()
+    return MultiAgentOrchestrator().solve_command(
+        command=body.command,
+        all_fields=body.all_fields,
+        local_reference_titles=body.local_reference_titles or None,
+    )
 
 
 @app.post("/api/v1/discovery/novelty")

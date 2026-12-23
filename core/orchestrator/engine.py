@@ -336,3 +336,53 @@ class MultiAgentOrchestrator:
             database_url=self.database_url,
         )
         return self.get_research(research_id)
+
+    def solve_command(
+        self,
+        command: str,
+        all_fields: bool = False,
+        file_path: Path | None = None,
+        human_approved_file: bool = False,
+        local_reference_titles: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """One-command end-to-end solver: create workspace, select specialists (or all 10 fields), execute, and assess novelty."""
+        proj = self.create_research(
+            title=command[:80],
+            question=command,
+            description="Single-command discovery & synthesis run",
+        )
+        research_id = proj["id"]
+
+        if all_fields:
+            all_agents = self.agent_registry.list_agents()
+            # Pick one representative specialist from each of the 10 scientific disciplines
+            by_discipline: dict[str, AgentProfile] = {}
+            for agent in all_agents:
+                if agent.discipline_folder not in by_discipline:
+                    by_discipline[agent.discipline_folder] = agent
+            chosen = list(by_discipline.values())
+            selected_ids = [a.agent_id for a in chosen]
+            activated: list[str] = []
+            for a in chosen:
+                for s in a.required_skills[:1]:
+                    if s not in activated:
+                        activated.append(s)
+            with get_session(self.database_url) as session:
+                db_proj = session.get(ResearchProject, research_id)
+                assert db_proj is not None
+                db_proj.selected_agents = selected_ids
+                db_proj.activated_skills = activated
+                session.commit()
+
+        if file_path is not None:
+            self.attach_file(
+                research_id=research_id,
+                filename=file_path.name,
+                content=file_path.read_bytes(),
+                human_approved=human_approved_file,
+            )
+
+        return self.execute_research(
+            research_id=research_id,
+            local_reference_titles=local_reference_titles,
+        )

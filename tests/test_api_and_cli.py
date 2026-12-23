@@ -80,6 +80,20 @@ def test_fastapi_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
     assert nov_resp.status_code == 200
     assert nov_resp.json()["verdict"] == "SIMILAR_TO_EXISTING"
 
+    solve_resp = client.post(
+        "/api/v1/solve",
+        json={
+            "command": "Discover cross-disciplinary scaling laws in quantum thermal transport",
+            "all_fields": True,
+            "local_reference_titles": ["Classical Newtonian mechanics"],
+        },
+    )
+    assert solve_resp.status_code == 200
+    solve_data = solve_resp.json()
+    assert solve_data["status"] == "completed"
+    assert len(solve_data["selected_agents"]) == 10
+    assert "novelty_assessment" in solve_data["results"]
+
     status_resp = client.get("/api/v1/system/status")
     assert status_resp.status_code == 200
     assert status_resp.json()["agents_registered"] == 100
@@ -124,3 +138,7 @@ def test_cli_commands() -> None:
     res = runner.invoke(cli_app, ["agents", "info", "quantum-physicist"])
     assert res.exit_code == 0
     assert "quantum-physicist" in res.stdout
+
+    solve_cli = runner.invoke(cli_app, ["solve", "Analyze quantum mechanics state"])
+    assert solve_cli.exit_code == 0
+    assert "Solved Research" in solve_cli.stdout
