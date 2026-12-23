@@ -39,6 +39,7 @@ class MultiAgentOrchestrator:
         """Create a new persisted research workspace."""
         research_id = f"res-{uuid.uuid4().hex[:10]}"
         agents = self.agent_registry.select_for_question(question)
+        inferred_disciplines = self.agent_registry.infer_disciplines(question)
         selected_agent_ids = [a.agent_id for a in agents]
 
         activated_skills: list[str] = []
@@ -49,6 +50,7 @@ class MultiAgentOrchestrator:
 
         plan = {
             "objective": question,
+            "inferred_disciplines": inferred_disciplines,
             "steps": [
                 {
                     "step": idx + 1,

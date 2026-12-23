@@ -37,3 +37,22 @@ def test_agent_selection_for_thermal_conductivity() -> None:
     astro = agent_reg.get_agent("astrobiologist")
     assert astro is not None
     assert "astrobiology-literature-review" in astro.required_skills
+
+
+def test_discipline_inference_for_diverse_projects() -> None:
+    agent_reg = AgentRegistry()
+
+    battery_discs = agent_reg.infer_disciplines(
+        "Design a solid-state lithium battery electrolyte with high ionic conductivity"
+    )
+    assert "chemistry" in battery_discs
+
+    bio_agents = agent_reg.select_for_question(
+        "Analyze CRISPR gene editing and protein folding stability"
+    )
+    assert any(a.discipline_folder == "biology" for a in bio_agents)
+
+    astro_agents = agent_reg.select_for_question(
+        "Detect exoplanet transit signals in telescope photometry"
+    )
+    assert any(a.discipline_folder == "astronomy" for a in astro_agents)
