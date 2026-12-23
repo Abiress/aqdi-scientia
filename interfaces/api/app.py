@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from core.agent_runtime.registry import AgentRegistry
@@ -19,10 +22,18 @@ from core.verification.integrity import (
     verify_symbolic_equality,
 )
 
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
 app = FastAPI(
     title="AQDI Scientia API",
     description="Open-source multi-agent scientific intelligence and execution platform.",
     version="0.1.0",
+    lifespan=_lifespan,
 )
 
 
@@ -31,11 +42,6 @@ def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
     configured = get_settings().scientia_api_key
     if configured and x_api_key != configured:
         raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key")
-
-
-@app.on_event("startup")
-def _startup() -> None:
-    init_db()
 
 
 class SkillInstallRequest(BaseModel):
@@ -167,6 +173,28 @@ def get_research(research_id: str) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="Research project not found")
 
 
+@app.post("/api/v1/research/{research_id}/upload", dependencies=[Depends(require_api_key)])
+async def upload_research_file(
+    research_id: str,
+    file: UploadFile = File(...),
+    human_approved: bool = Form(False),
+) -> dict[str, Any]:
+    """Upload a dataset/file to a research workspace (requires explicit human_approved=true)."""
+    init_db()
+    content = await file.read()
+    try:
+        return MultiAgentOrchestrator().attach_file(
+            research_id=research_id,
+            filename=file.filename or "uploaded_data.txt",
+            content=content,
+            human_approved=human_approved,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Research project not found")
+
+
 @app.post("/api/v1/research/{research_id}/execute", dependencies=[Depends(require_api_key)])
 def execute_research(research_id: str, body: ResearchExecuteRequest | None = None) -> dict[str, Any]:
     init_db()
@@ -176,6 +204,28 @@ def execute_research(research_id: str, body: ResearchExecuteRequest | None = Non
         )
     except KeyError:
         raise HTTPException(status_code=404, detail="Research project not found")
+
+
+@app.get("/api/v1/research/{research_id}/export")
+def export_research(research_id: str, fmt: str = "markdown") -> Any:
+    init_db()
+    try:
+        proj = MultiAgentOrchestrator().get_research(research_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Research project not found")
+
+    if fmt == "json":
+        return proj
+    md = (
+        f"# {proj['title']} ({proj['id']})\n\n"
+        f"**Question:** {proj['question']}\n\n"
+        f"**Status:** {proj['status']}\n\n"
+        f"**Agents:** {', '.join(proj['selected_agents'])}\n\n"
+        f"**Skills:** {', '.join(proj['activated_skills'])}\n\n"
+        f"## Provenance\n```json\n{json.dumps(proj['provenance'], indent=2)}\n```\n\n"
+        f"## Results\n```json\n{json.dumps(proj['results'], indent=2)}\n```\n"
+    )
+    return PlainTextResponse(content=md, media_type="text/markdown")
 
 
 @app.get("/api/v1/research/{research_id}/results")

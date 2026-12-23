@@ -31,14 +31,36 @@ def test_fastapi_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
 
     create_resp = client.post(
         "/api/v1/research",
-        json={"title": "Quantum Test", "question": "Analyze quantum mechanics state"},
+        json={"title": "Genomics Upload Test", "question": "Analyze DNA sequence GC content"},
     )
     assert create_resp.status_code == 200
     res_id = create_resp.json()["id"]
 
+    # Permission check: uploading without human_approved=true must be blocked (403)
+    blocked_upload = client.post(
+        f"/api/v1/research/{res_id}/upload",
+        files={"file": ("sample.fasta", b">seq1\nGGCCGGCC\n", "text/plain")},
+        data={"human_approved": "false"},
+    )
+    assert blocked_upload.status_code == 403
+
+    # Permission check: uploading with human_approved=true succeeds and records SHA-256
+    ok_upload = client.post(
+        f"/api/v1/research/{res_id}/upload",
+        files={"file": ("sample.fasta", b">seq1\nGGCCGGCC\n", "text/plain")},
+        data={"human_approved": "true"},
+    )
+    assert ok_upload.status_code == 200
+    assert ok_upload.json()["hints"]["sequence"] == "GGCCGGCC"
+
     exec_resp = client.post(f"/api/v1/research/{res_id}/execute")
     assert exec_resp.status_code == 200
     assert exec_resp.json()["status"] == "completed"
+    assert len(exec_resp.json()["provenance"]["datasets"]) == 1
+
+    export_md = client.get(f"/api/v1/research/{res_id}/export?fmt=markdown")
+    assert export_md.status_code == 200
+    assert "Genomics Upload Test" in export_md.text
 
     ver_resp = client.post(
         "/api/v1/verification",

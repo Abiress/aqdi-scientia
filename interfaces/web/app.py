@@ -71,9 +71,21 @@ elif section == "Research Workspace":
     with st.form("new_research"):
         title = st.text_input("Title", "Thermal Conductivity Investigation")
         question = st.text_area("Research Question", "Investigate anomalous thermal conductivity in layered crystals.")
+        uploaded_file = st.file_uploader("Optional Dataset / Input File (CSV, JSON, FASTA, TXT)")
+        human_approved = st.checkbox("I approve uploading and processing this file in the isolated sandbox", value=False)
         submitted = st.form_submit_button("Create & Run Research")
         if submitted and title and question:
             proj = orchestrator.create_research(title=title, question=question)
+            if uploaded_file is not None:
+                try:
+                    orchestrator.attach_file(
+                        proj["id"],
+                        uploaded_file.name,
+                        uploaded_file.getvalue(),
+                        human_approved=human_approved,
+                    )
+                except PermissionError as exc:
+                    st.error(str(exc))
             done = orchestrator.execute_research(proj["id"])
             st.success(f"Completed {done['id']}")
             st.json(done)

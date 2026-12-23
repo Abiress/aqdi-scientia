@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+import csv
+import io
+import json
+import re
 import uuid
+from pathlib import Path
 from typing import Any
 
 from core.agent_runtime.registry import AgentMessage, AgentProfile, AgentRegistry
 from core.audit.logger import record_audit_event
+from core.config.settings import get_settings
 from core.database.models import ResearchProject, get_session
+from core.permissions.policy import PermissionProfile, PermissionScope, check_permission
 from core.provenance.tracker import collect_software_versions, hash_bytes
 from core.skill_runtime.registry import SkillRegistry
 from core.tool_registry.registry import detect_scientific_tools
-from core.verification.integrity import EvidenceCategory, ScientificClaim
+from core.verification.integrity import EvidenceCategory, ScientificClaim, validate_claim_integrity
 
 
 class MultiAgentOrchestrator:
@@ -118,6 +125,107 @@ class MultiAgentOrchestrator:
                 for r in rows
             ]
 
+    def attach_file(
+        self,
+        research_id: str,
+        filename: str,
+        content: bytes,
+        human_approved: bool = False,
+    ) -> dict[str, Any]:
+        """Attach an untrusted user file to a research workspace with permission & integrity checks."""
+        decision = check_permission(
+            PermissionProfile(),
+            PermissionScope.UPLOAD_DATA,
+            human_approved=human_approved,
+        )
+        if not decision.allowed:
+            record_audit_event(
+                event_type="file_upload_blocked",
+                actor="user",
+                action=f"Blocked upload '{filename}' to {research_id}",
+                status="denied",
+                details={"reason": decision.reason},
+                database_url=self.database_url,
+            )
+            raise PermissionError(decision.reason)
+
+        safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(filename).name) or "dataset.dat"
+        digest = hash_bytes(content)
+
+        with get_session(self.database_url) as session:
+            proj = session.get(ResearchProject, research_id)
+            if not proj:
+                raise KeyError(f"Research project '{research_id}' not found.")
+
+            inputs_dir = get_settings().workspaces_dir / research_id / "inputs"
+            inputs_dir.mkdir(parents=True, exist_ok=True)
+            dest = inputs_dir / safe_name
+            dest.write_bytes(content)
+
+            parsed_hints = self._extract_dataset_hints(safe_name, content)
+            prov = dict(proj.provenance or {})
+            datasets = list(prov.get("datasets", []))
+            datasets.append(
+                {
+                    "filename": safe_name,
+                    "size_bytes": len(content),
+                    "sha256": digest,
+                    "hints": parsed_hints,
+                }
+            )
+            prov["datasets"] = datasets
+            proj.provenance = prov
+            session.commit()
+
+        record_audit_event(
+            event_type="file_uploaded",
+            actor="user",
+            action=f"Uploaded '{safe_name}' to {research_id}",
+            status="success",
+            details={"sha256": digest, "size_bytes": len(content)},
+            database_url=self.database_url,
+        )
+        return {"research_id": research_id, "filename": safe_name, "sha256": digest, "hints": parsed_hints}
+
+    @staticmethod
+    def _extract_dataset_hints(filename: str, content: bytes) -> dict[str, Any]:
+        """Safely parse numeric/sequence/JSON hints from uploaded files without executing code."""
+        text = content.decode("utf-8", errors="ignore").strip()
+        hints: dict[str, Any] = {}
+        lower = filename.lower()
+        if lower.endswith(".json"):
+            try:
+                obj = json.loads(text)
+                if isinstance(obj, dict):
+                    hints.update(obj)
+            except json.JSONDecodeError:
+                pass
+        elif lower.endswith(".csv"):
+            reader = csv.reader(io.StringIO(text))
+            nums: list[float] = []
+            for row in reader:
+                for cell in row:
+                    try:
+                        nums.append(float(cell))
+                    except ValueError:
+                        continue
+            if nums:
+                hints["values"] = nums[:1000]
+        elif lower.endswith((".fasta", ".fa", ".seq")):
+            seq_lines = [line.strip() for line in text.splitlines() if line.strip() and not line.startswith(">")]
+            if seq_lines:
+                hints["sequence"] = "".join(seq_lines)[:10000]
+        else:
+            nums = []
+            for tok in re.split(r"[\s,;]+", text):
+                try:
+                    nums.append(float(tok))
+                except ValueError:
+                    continue
+            if nums:
+                hints["values"] = nums[:1000]
+        return hints
+
     def execute_research(
         self,
         research_id: str,
@@ -126,6 +234,11 @@ class MultiAgentOrchestrator:
         """Execute planned skills through selected agents and record structured messages & provenance."""
         project = self.get_research(research_id)
         skill_inputs = skill_inputs or {}
+        # Merge any uploaded dataset hints as default input if not explicitly overridden
+        dataset_defaults: dict[str, Any] = {}
+        for ds in project.get("provenance", {}).get("datasets", []):
+            dataset_defaults.update(ds.get("hints", {}))
+
         messages: list[dict[str, Any]] = []
         skill_outputs: dict[str, Any] = {}
         claims: list[dict[str, Any]] = []
@@ -144,7 +257,7 @@ class MultiAgentOrchestrator:
                 ).model_dump()
             )
             for skill_id in agent.required_skills:
-                payload = skill_inputs.get(skill_id, {})
+                payload = skill_inputs.get(skill_id) or dataset_defaults or {}
                 exec_result = self.skill_registry.execute_skill(skill_id, payload)
                 skill_outputs[skill_id] = exec_result
                 messages.append(
@@ -156,15 +269,16 @@ class MultiAgentOrchestrator:
                     ).model_dump()
                 )
                 if exec_result.get("success"):
-                    claims.append(
-                        ScientificClaim(
-                            statement=f"Executed skill '{skill_id}' via agent '{agent_id}'.",
-                            category=EvidenceCategory.D_REPRODUCIBLE_COMPUTATION,
-                            sources=[f"skill://{skill_id}"],
-                            verified=bool(exec_result.get("validated", False)),
-                            verification_method="skill_validator",
-                        ).model_dump()
+                    claim = ScientificClaim(
+                        statement=f"Executed skill '{skill_id}' via agent '{agent_id}'.",
+                        category=EvidenceCategory.D_REPRODUCIBLE_COMPUTATION,
+                        sources=[f"skill://{skill_id}"],
+                        verified=bool(exec_result.get("validated", False)),
+                        verification_method="skill_validator",
                     )
+                    valid_claim, _ = validate_claim_integrity(claim)
+                    if valid_claim:
+                        claims.append(claim.model_dump())
 
         results = {
             "messages": messages,
