@@ -160,6 +160,17 @@ Machine-readable citation metadata is available in [CITATION.cff](CITATION.cff).
 
 ---
 
+## Versions & Changelog
+
+| Version | Date | Highlights |
+| --- | --- | --- |
+| **0.2.0** | 2026-12-23 | One-command 20-discipline solver (`scientia solve`, `POST /api/v1/solve`), automatic discipline inference, Discovery & Novelty Engine (`SIMILAR_TO_EXISTING` / `POTENTIALLY_NOVEL` / `UNKNOWN`), permission-gated file uploads, Indian/Chinese/Claude providers, `docs/` guides, and analytical benchmarks |
+| **0.1.0** | 2026-12-23 | Initial open-source release with 100 agents, 500 executable skills, sandbox, provenance, CLI, FastAPI, and Streamlit UI |
+
+See [CHANGELOG.md](CHANGELOG.md) for the full release history.
+
+---
+
 ## Testing & Security
 
 ```bash
