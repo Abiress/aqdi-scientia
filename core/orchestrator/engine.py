@@ -14,12 +14,14 @@ from core.agent_runtime.registry import AgentMessage, AgentProfile, AgentRegistr
 from core.audit.logger import record_audit_event
 from core.config.settings import get_settings
 from core.database.models import ResearchProject, get_session
+from core.model_router.router import ModelRouter
 from core.permissions.policy import PermissionProfile, PermissionScope, check_permission
 from core.provenance.tracker import collect_software_versions, hash_bytes
 from core.skill_runtime.registry import SkillRegistry
 from core.tool_registry.registry import detect_scientific_tools
 from core.verification.integrity import EvidenceCategory, ScientificClaim, validate_claim_integrity
-from core.verification.novelty import NoveltyVerdict, assess_discovery_novelty
+from core.verification.novelty import NoveltyAssessment, NoveltyVerdict, assess_discovery_novelty
+from providers.base.adapter import GenerateRequest
 
 
 class MultiAgentOrchestrator:
@@ -229,11 +231,79 @@ class MultiAgentOrchestrator:
                 hints["values"] = nums[:1000]
         return hints
 
+    def _synthesize_results(
+        self,
+        question: str,
+        selected_agents: list[str],
+        skill_outputs: dict[str, Any],
+        novelty: NoveltyAssessment,
+        use_llm: bool,
+    ) -> dict[str, Any]:
+        """Build a deterministic synthesis summary and optionally refine it via ModelRouter."""
+        agents_summary = ", ".join(selected_agents) or "none"
+        total_skills = len(skill_outputs)
+        succeeded_skills = sum(1 for r in skill_outputs.values() if r.get("success"))
+        validated_skills = sum(
+            1 for r in skill_outputs.values() if r.get("success") and r.get("validated")
+        )
+        deterministic_summary = (
+            f"Agents [{agents_summary}] executed {succeeded_skills}/{total_skills} skills "
+            f"({validated_skills} validated). Novelty verdict: {novelty.verdict.value}."
+        )
+        synthesis: dict[str, Any] = {
+            "mode": "deterministic_fallback",
+            "provider": "deterministic",
+            "model_id": "none",
+            "summary": deterministic_summary,
+        }
+        if not use_llm:
+            return synthesis
+
+        try:
+            router = ModelRouter(self.database_url)
+            active = router.get_active_model()
+            requested_model = (
+                str(active["model_name"])
+                if active and active.get("model_name")
+                else "auto"
+            )
+            resp = router.generate(
+                GenerateRequest(
+                    model_id=requested_model,
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": (
+                                "You are a concise scientific research synthesizer. "
+                                "Summarize the findings accurately without fabricating claims."
+                            ),
+                        },
+                        {
+                            "role": "user",
+                            "content": (
+                                f"Question: {question}\n"
+                                f"Summary metrics: {deterministic_summary}\n"
+                                f"Novelty note: {novelty.confidence_note}"
+                            ),
+                        },
+                    ],
+                )
+            )
+            return {
+                "mode": "llm",
+                "provider": resp.provider,
+                "model_id": resp.model_id,
+                "summary": resp.content,
+            }
+        except Exception:
+            return synthesis
+
     def execute_research(
         self,
         research_id: str,
         skill_inputs: dict[str, dict[str, Any]] | None = None,
         local_reference_titles: list[str] | None = None,
+        use_llm: bool = True,
     ) -> dict[str, Any]:
         """Execute planned skills through selected agents and record structured messages & provenance."""
         project = self.get_research(research_id)
@@ -314,12 +384,21 @@ class MultiAgentOrchestrator:
                 ).model_dump()
             )
 
+        synthesis = self._synthesize_results(
+            question=project["question"],
+            selected_agents=project["selected_agents"],
+            skill_outputs=skill_outputs,
+            novelty=novelty,
+            use_llm=use_llm,
+        )
+
         results = {
             "messages": messages,
             "skill_outputs": skill_outputs,
             "claims": claims,
             "novelty_assessment": novelty.model_dump(),
             "tools_snapshot": tools_available,
+            "synthesis": synthesis,
         }
 
         with get_session(self.database_url) as session:
@@ -346,6 +425,7 @@ class MultiAgentOrchestrator:
         file_path: Path | None = None,
         human_approved_file: bool = False,
         local_reference_titles: list[str] | None = None,
+        use_llm: bool = True,
     ) -> dict[str, Any]:
         """One-command end-to-end solver: create workspace, select specialists (or all 10 fields), execute, and assess novelty."""
         proj = self.create_research(
@@ -392,4 +472,5 @@ class MultiAgentOrchestrator:
         return self.execute_research(
             research_id=research_id,
             local_reference_titles=local_reference_titles,
+            use_llm=use_llm,
         )

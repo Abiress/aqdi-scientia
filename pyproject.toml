@@ -44,10 +44,22 @@ dependencies = [
 dev = [
   "pytest>=8.3.3,<9.0.0",
   "pytest-asyncio>=0.24.0,<1.0.0",
+  "pytest-xdist>=3.6.0,<4.0.0",
   "ruff>=0.7.0,<1.0.0",
 ]
 postgres = [
   "psycopg[binary]>=3.2.0,<4.0.0",
+]
+chemistry = ["rdkit>=2024.3.0", "ase>=3.23.0"]
+quantum = ["qiskit>=1.2.0"]
+biology = ["biopython>=1.84"]
+astronomy = ["astropy>=6.1.0"]
+science = [
+  "rdkit>=2024.3.0",
+  "ase>=3.23.0",
+  "qiskit>=1.2.0",
+  "biopython>=1.84",
+  "astropy>=6.1.0",
 ]
 
 [project.scripts]

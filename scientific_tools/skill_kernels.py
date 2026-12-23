@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
+import importlib.util
 import math
 from typing import Any
 
 import numpy as np
 import sympy as sp
 from scipy import integrate, stats
+
+
+def _has_module(name: str) -> bool:
+    """Return True if an optional Python module can be located without importing it."""
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        return False
 
 
 def run_kernel(category_folder: str, skill_id: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -50,6 +59,22 @@ def run_kernel(category_folder: str, skill_id: str, payload: dict[str, Any]) -> 
 
     # 3. Chemistry
     if category_folder == "chemistry":
+        if "smiles" in payload and _has_module("rdkit"):
+            try:
+                from rdkit import Chem
+                from rdkit.Chem import Descriptors, rdMolDescriptors
+
+                mol = Chem.MolFromSmiles(str(payload["smiles"]))
+                if mol is not None:
+                    return _result(skill_id, {
+                        "smiles": str(payload["smiles"]),
+                        "molecular_formula": rdMolDescriptors.CalcMolFormula(mol),
+                        "molecular_weight": round(float(Descriptors.MolWt(mol)), 4),
+                        "heavy_atom_count": int(mol.GetNumHeavyAtoms()),
+                        "backend": "rdkit",
+                    })
+            except ImportError:
+                pass
         temp_k = float(payload.get("temperature_k", 298.15))
         ea_j_mol = float(payload.get("activation_energy_j_mol", 50000.0))
         a_factor = float(payload.get("pre_exponential", 1e11))
@@ -58,18 +83,30 @@ def run_kernel(category_folder: str, skill_id: str, payload: dict[str, Any]) -> 
             "temperature_k": temp_k,
             "rate_constant": a_factor * math.exp(-ea_j_mol / (r_gas * temp_k)),
             "gas_constant_j_mol_k": r_gas,
+            "backend": "deterministic_scipy",
         })
 
     # 4. Biology & Biotechnology
     if category_folder == "biology":
         seq = str(payload.get("sequence", "ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG")).upper()
         gc_count = seq.count("G") + seq.count("C")
-        return _result(skill_id, {
+        metrics: dict[str, Any] = {
             "sequence_length": len(seq),
             "gc_content_percent": round((gc_count / len(seq)) * 100.0, 4) if seq else 0.0,
             "a_count": seq.count("A"),
             "t_or_u_count": seq.count("T") + seq.count("U"),
-        })
+            "backend": "deterministic_stdlib",
+        }
+        if _has_module("Bio.SeqUtils"):
+            try:
+                from Bio.SeqUtils import molecular_weight
+
+                seq_type = "RNA" if "U" in seq and "T" not in seq else "DNA"
+                metrics["molecular_weight_da"] = round(float(molecular_weight(seq, seq_type=seq_type)), 4)
+                metrics["backend"] = "biopython"
+            except (ImportError, ValueError):
+                pass
+        return _result(skill_id, metrics)
 
     # 5. Medicine & Biomedical Research
     if category_folder == "medicine":
@@ -87,11 +124,25 @@ def run_kernel(category_folder: str, skill_id: str, payload: dict[str, Any]) -> 
     # 6. Astronomy & Astrophysics
     if category_folder == "astronomy":
         a_m = float(payload.get("semi_major_axis_m", 1.495978707e11))
+        if "mu_m3_s2" not in payload and _has_module("astropy.constants"):
+            try:
+                from astropy import constants as const
+
+                mu = float((const.G * const.M_sun).value)
+                period_s = 2.0 * math.pi * math.sqrt((a_m ** 3) / mu)
+                return _result(skill_id, {
+                    "orbital_period_seconds": round(period_s, 4),
+                    "orbital_period_days": round(period_s / 86400.0, 6),
+                    "backend": "astropy",
+                })
+            except ImportError:
+                pass
         mu = float(payload.get("mu_m3_s2", 1.32712440018e20))
         period_s = 2.0 * math.pi * math.sqrt((a_m ** 3) / mu)
         return _result(skill_id, {
             "orbital_period_seconds": round(period_s, 4),
             "orbital_period_days": round(period_s / 86400.0, 6),
+            "backend": "deterministic_math",
         })
 
     # 7. Earth Sciences
@@ -134,12 +185,27 @@ def run_kernel(category_folder: str, skill_id: str, payload: dict[str, Any]) -> 
 
     # 10. Quantum Computing
     if category_folder == "quantum-computing":
+        if _has_module("qiskit.quantum_info"):
+            try:
+                from qiskit.quantum_info import DensityMatrix, Statevector
+
+                sv = Statevector([1.0 / math.sqrt(2.0), 0.0, 0.0, 1.0 / math.sqrt(2.0)])
+                dm = DensityMatrix(sv)
+                return _result(skill_id, {
+                    "num_qubits": int(sv.num_qubits),
+                    "state_purity": round(float(np.real(dm.purity())), 12),
+                    "trace_rho": round(float(np.real(dm.trace())), 12),
+                    "backend": "qiskit",
+                })
+            except ImportError:
+                pass
         psi = np.array([1.0, 0.0, 0.0, 1.0], dtype=complex) / math.sqrt(2.0)
         rho = np.outer(psi, np.conj(psi))
         return _result(skill_id, {
             "num_qubits": 2,
             "state_purity": round(float(np.real(np.trace(rho @ rho))), 12),
             "trace_rho": round(float(np.real(np.trace(rho))), 12),
+            "backend": "deterministic_numpy",
         })
 
     # 11. Materials Science & Nanotechnology

@@ -1,6 +1,7 @@
 """Tests for scientific integrity, permissions, sandbox, and secret scanning."""
 
 from core.config.settings import get_settings, reset_settings
+from core.orchestrator.engine import MultiAgentOrchestrator
 from core.permissions.policy import PermissionProfile, PermissionScope, check_permission
 from core.verification.integrity import (
     EvidenceCategory,
@@ -86,4 +87,24 @@ def test_discovery_novelty_verdicts(monkeypatch) -> None:
         local_reference_titles=["Classical Newtonian orbit perturbations in binary stars"],
     )
     assert novel.verdict == NoveltyVerdict.POTENTIALLY_NOVEL
+    reset_settings()
+
+
+def test_execute_research_offline_synthesis_fallback(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("SCIENTIA_OFFLINE_MODE", "true")
+    reset_settings()
+
+    db_url = f"sqlite:///{tmp_path / 'orchestrator_test.db'}"
+    orchestrator = MultiAgentOrchestrator(database_url=db_url)
+    proj = orchestrator.create_research(
+        title="Offline synthesis fallback test",
+        question="Calculate symbolic integral of x**2 and summarize",
+    )
+    result = orchestrator.execute_research(proj["id"], use_llm=True)
+
+    assert result["status"] == "completed"
+    synthesis = result["results"]["synthesis"]
+    assert synthesis["mode"] == "deterministic_fallback"
+    assert synthesis["provider"] == "deterministic"
+    assert synthesis["summary"]
     reset_settings()
