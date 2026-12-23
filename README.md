@@ -55,6 +55,20 @@ AQDI Scientia (`aqdi-scientia`) is an open-source, model-independent, multi-agen
   <img src="docs/images/scientia-dashboard.png" alt="AQDI Scientia Command Centre Dashboard" width="90%" />
 </div>
 
+### Live Working Screenshots
+
+| Command Centre & Research | 100 Scientific Agents Directory |
+| --- | --- |
+| ![Command Centre](docs/images/scientia-dashboard.png) | ![Scientific Agent Directory](docs/images/scientia-agents.png) |
+
+| 500 Executable Skills Marketplace | Permission-Gated Research & File Upload |
+| --- | --- |
+| ![Scientific Skill Marketplace](docs/images/scientia-skills.png) | ![Research Workspace](docs/images/scientia-research.png) |
+
+| SymPy Symbolic Verification Centre | FastAPI v0.2.0 OpenAPI Docs |
+| --- | --- |
+| ![Verification Centre](docs/images/scientia-verification.png) | ![FastAPI OpenAPI Docs](docs/images/scientia-api-docs.png) |
+
 ```mermaid
 flowchart TD
     U["Researcher Prompt & Optional Dataset Upload"] -->|"human_approved=true + SHA-256"| O["Multi-Agent Orchestrator"]
