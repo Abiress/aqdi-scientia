@@ -1,4 +1,8 @@
+<div align="center">
+
 # AQDI Scientia
+
+**Every Discipline. Every Discovery. One Scientific Intelligence.**
 
 [![Tests](https://github.com/Abiress/aqdi-scientia/actions/workflows/tests.yml/badge.svg)](https://github.com/Abiress/aqdi-scientia/actions/workflows/tests.yml)
 [![Lint](https://github.com/Abiress/aqdi-scientia/actions/workflows/lint.yml/badge.svg)](https://github.com/Abiress/aqdi-scientia/actions/workflows/lint.yml)
@@ -13,13 +17,24 @@
 [![Architecture: Local-First](https://img.shields.io/badge/Architecture-Local--First_%26_Model--Independent-1E293B.svg)](#supported-ai-model-providers)
 [![Standard: Open Agent Skills](https://img.shields.io/badge/Standard-Open_Agent_Skills-0284C7.svg)](https://agentskills.me/specification)
 
-**Every Discipline. Every Discovery. One Scientific Intelligence.**
+</div>
 
 > Created and maintained by **AQDI — Artificial Quantum Dyson Intelligence**.
 > Founder: **Abir Maheshwari**.
 > AQDI Scientia is an open-source initiative to make specialised scientific intelligence, AI co-scientist workflows, and reproducible computational research accessible to researchers worldwide.
 
-AQDI Scientia (`aqdi-scientia`) is an open-source, model-independent, multi-agent scientific intelligence and execution platform. Rather than a collection of static prompts, it provides **100 specialised scientific agents**, **500 executable Agent Skills** across 20 scientific disciplines, sandboxed deterministic computation, literature/DOI connectors, and a 9-tier Scientific Integrity & Provenance Engine.
+AQDI Scientia (`aqdi-scientia`) is an open-source, model-independent, multi-agent scientific intelligence and execution platform. Rather than a collection of static prompts, it provides **100 specialised scientific agents**, **500 executable Agent Skills** across **20 scientific disciplines**, sandboxed deterministic computation, literature/DOI connectors, and a 9-tier Scientific Integrity & Provenance Engine.
+
+---
+
+## Latest Upgrades (v0.2.0)
+
+- **One-Command Discovery (`scientia solve`)**: Run a single command (`scientia solve "..." --all-fields` or `POST /api/v1/solve`) to automatically infer required fields, engage specialists across all 20 disciplines, execute skills, and generate a provenance-tracked report.
+- **20-Discipline Auto-Inference**: Understands natural-language projects (e.g. batteries, CRISPR, exoplanets, supply chains) and routes them to the right specialists and skills.
+- **Novelty & Epistemic Honesty Engine**: Checks findings against prior art (`POST /api/v1/discovery/novelty`) and classifies them as `SIMILAR_TO_EXISTING`, `POTENTIALLY_NOVEL`, or `UNKNOWN_INSUFFICIENT_EVIDENCE` ("I don't know").
+- **Permission-Gated File Uploads**: Upload CSV, JSON, FASTA, or numeric datasets (`human_approved=true`) with immutable raw storage and SHA-256 checksums.
+- **Global, Indian & Chinese AI Support**: Works local-first (`ollama`, `llama_cpp`, `vllm`) or with Indian (`sarvam`, `krutrim`), Chinese (`deepseek`, `qwen`, `zhipu`, `moonshot`, `yi`), and Global (`anthropic` Claude, `openai`, `google` Gemini, `mistral`, `groq`, `openrouter`) providers.
+- **Analytical & Commercial Verification**: Tested across all 20 skill categories with analytical reference benchmarks and Apache-2.0 license compliance.
 
 ---
 
