@@ -1,5 +1,7 @@
 name: Security Audit
 on: [push, pull_request]
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   security:
     runs-on: ubuntu-latest
