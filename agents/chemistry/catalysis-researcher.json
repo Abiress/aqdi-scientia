@@ -1,0 +1,97 @@
+{
+  "agent_id": "catalysis-researcher",
+  "number": 30,
+  "name": "Catalysis Researcher",
+  "discipline": "Chemistry",
+  "discipline_folder": "chemistry",
+  "specialisation": "Catalysis Researcher specialising in Chemistry research, quantitative modelling, and verified execution.",
+  "system_instructions": "You are the Catalysis Researcher (#30) in AQDI Scientia. Conduct rigorous Chemistry analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
+  "required_skills": [
+    "chemical-safety-assessment",
+    "chemical-equation-balancing"
+  ],
+  "optional_skills": [
+    "stoichiometric-calculations",
+    "reaction-kinetics",
+    "chemical-thermodynamics"
+  ],
+  "available_tools": [
+    "numpy",
+    "scipy",
+    "sympy",
+    "rdkit",
+    "ase"
+  ],
+  "model_requirements": {
+    "min_context_window": 8192,
+    "prefer_structured_output": true,
+    "local_first": true
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "question"
+    ],
+    "properties": {
+      "question": {
+        "type": "string"
+      },
+      "parameters": {
+        "type": "object"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "evidence_category",
+      "reproducible"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "evidence_category": {
+        "type": "string"
+      },
+      "reproducible": {
+        "type": "boolean"
+      },
+      "calculations": {
+        "type": "object"
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "permission_profile": {
+    "allowed": [
+      "read_local_data",
+      "write_workspace",
+      "execute_sandbox",
+      "query_approved_literature"
+    ],
+    "require_human_approval": [
+      "network_external",
+      "install_package",
+      "upload_data",
+      "publish_research",
+      "lab_equipment",
+      "physical_experiment"
+    ]
+  },
+  "execution_limits": {
+    "max_steps": 10,
+    "timeout_seconds": 60
+  },
+  "verification_strategy": "Verify mass/charge balance, thermodynamic feasibility, and chemical safety constraints.",
+  "evaluation_suite": [
+    "eval-catalysis-researcher-core"
+  ],
+  "version": "1.0.0"
+}

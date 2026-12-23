@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aqdi-scientia"
+version = "0.1.0"
+description = "AQDI Scientia — The Open Scientific Agent Ecosystem. Every Discipline. Every Discovery. One Scientific Intelligence."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+authors = [
+  { name = "Abir Maheshwari", email = "contact@aqdi.org" },
+]
+keywords = ["science", "agents", "skills", "research", "reproducibility", "ai"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "fastapi>=0.115.0,<1.0.0",
+  "uvicorn>=0.32.0,<1.0.0",
+  "pydantic>=2.9.0,<3.0.0",
+  "pydantic-settings>=2.6.0,<3.0.0",
+  "sqlalchemy>=2.0.35,<3.0.0",
+  "typer>=0.12.5,<1.0.0",
+  "rich>=13.9.0,<14.0.0",
+  "httpx>=0.27.2,<1.0.0",
+  "pyyaml>=6.0.2,<7.0.0",
+  "jsonschema>=4.23.0,<5.0.0",
+  "numpy>=2.1.0,<3.0.0",
+  "scipy>=1.14.0,<2.0.0",
+  "sympy>=1.13.3,<2.0.0",
+  "mpmath>=1.3.0,<2.0.0",
+  "pandas>=2.2.3,<3.0.0",
+  "matplotlib>=3.9.2,<4.0.0",
+  "streamlit>=1.40.0,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.3,<9.0.0",
+  "pytest-asyncio>=0.24.0,<1.0.0",
+  "ruff>=0.7.0,<1.0.0",
+]
+postgres = [
+  "psycopg[binary]>=3.2.0,<4.0.0",
+]
+
+[project.scripts]
+scientia = "interfaces.cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core", "providers", "scientific_tools", "interfaces"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

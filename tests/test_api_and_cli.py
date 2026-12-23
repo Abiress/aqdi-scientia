@@ -1,0 +1,74 @@
+"""Tests for FastAPI endpoints, offline model router, and CLI."""
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from typer.testing import CliRunner
+
+from core.config.settings import reset_settings
+from core.database.models import init_db
+from core.model_router.router import ModelRouter
+from interfaces.api.app import app
+from interfaces.cli.main import app as cli_app
+
+
+def test_fastapi_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
+    db_url = f"sqlite:///{tmp_path / 'api_test.db'}"
+    monkeypatch.setenv("SCIENTIA_DATABASE_URL", db_url)
+    reset_settings()
+    init_db(db_url)
+
+    client = TestClient(app)
+    assert client.get("/api/v1/health").status_code == 200
+
+    agents_resp = client.get("/api/v1/agents")
+    assert agents_resp.status_code == 200
+    assert agents_resp.json()["total"] == 100
+
+    skills_resp = client.get("/api/v1/skills")
+    assert skills_resp.status_code == 200
+    assert skills_resp.json()["total"] == 500
+
+    create_resp = client.post(
+        "/api/v1/research",
+        json={"title": "Quantum Test", "question": "Analyze quantum mechanics state"},
+    )
+    assert create_resp.status_code == 200
+    res_id = create_resp.json()["id"]
+
+    exec_resp = client.post(f"/api/v1/research/{res_id}/execute")
+    assert exec_resp.status_code == 200
+    assert exec_resp.json()["status"] == "completed"
+
+    ver_resp = client.post(
+        "/api/v1/verification",
+        json={"mode": "symbolic", "lhs": "sin(x)**2 + cos(x)**2", "rhs": "1"},
+    )
+    assert ver_resp.status_code == 200
+    assert ver_resp.json()["passed"] is True
+
+    status_resp = client.get("/api/v1/system/status")
+    assert status_resp.status_code == 200
+    assert status_resp.json()["agents_registered"] == 100
+    assert status_resp.json()["skills_registered"] == 500
+
+
+def test_offline_mode_disables_online_providers(monkeypatch) -> None:
+    monkeypatch.setenv("SCIENTIA_OFFLINE_MODE", "true")
+    monkeypatch.setenv("OPENAI_API_KEY", "dummy-not-used-offline")
+    reset_settings()
+    avail = ModelRouter().detect_available_providers()
+    assert avail["openai"] is False
+    assert avail["anthropic"] is False
+    assert avail["google"] is False
+    reset_settings()
+
+
+def test_cli_commands() -> None:
+    runner = CliRunner()
+    assert runner.invoke(cli_app, ["doctor"]).exit_code == 0
+    assert runner.invoke(cli_app, ["skills", "validate"]).exit_code == 0
+    assert runner.invoke(cli_app, ["security", "audit"]).exit_code == 0
+    res = runner.invoke(cli_app, ["agents", "info", "quantum-physicist"])
+    assert res.exit_code == 0
+    assert "quantum-physicist" in res.stdout

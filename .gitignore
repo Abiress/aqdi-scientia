@@ -1,0 +1,67 @@
+# Environments & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*credentials*.json
+*service-account*.json
+.secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+
+# Testing & Linters
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Databases & Local Runtime State
+*.db
+*.sqlite
+*.sqlite3
+*.log
+workspaces/
+.scientia/
+!examples/**
+
+# Model Weights & Large Artifacts
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+models/weights/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

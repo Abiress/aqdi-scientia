@@ -1,0 +1,807 @@
+{
+  "name": "AQDI Scientia Agent Registry",
+  "version": "1.0.0",
+  "total_agents": 100,
+  "agents": [
+    {
+      "number": 1,
+      "agent_id": "theoretical-physicist",
+      "name": "Theoretical Physicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/theoretical-physicist.json"
+    },
+    {
+      "number": 2,
+      "agent_id": "quantum-physicist",
+      "name": "Quantum Physicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/quantum-physicist.json"
+    },
+    {
+      "number": 3,
+      "agent_id": "astrophysicist",
+      "name": "Astrophysicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/astrophysicist.json"
+    },
+    {
+      "number": 4,
+      "agent_id": "particle-physicist",
+      "name": "Particle Physicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/particle-physicist.json"
+    },
+    {
+      "number": 5,
+      "agent_id": "nuclear-physicist",
+      "name": "Nuclear Physicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/nuclear-physicist.json"
+    },
+    {
+      "number": 6,
+      "agent_id": "condensed-matter-physicist",
+      "name": "Condensed Matter Physicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/condensed-matter-physicist.json"
+    },
+    {
+      "number": 7,
+      "agent_id": "plasma-physicist",
+      "name": "Plasma Physicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/plasma-physicist.json"
+    },
+    {
+      "number": 8,
+      "agent_id": "optics-physicist",
+      "name": "Optics Physicist",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/optics-physicist.json"
+    },
+    {
+      "number": 9,
+      "agent_id": "thermodynamics-researcher",
+      "name": "Thermodynamics Researcher",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/thermodynamics-researcher.json"
+    },
+    {
+      "number": 10,
+      "agent_id": "relativity-researcher",
+      "name": "Relativity Researcher",
+      "discipline": "Physics",
+      "discipline_folder": "physics",
+      "path": "physics/relativity-researcher.json"
+    },
+    {
+      "number": 11,
+      "agent_id": "pure-mathematician",
+      "name": "Pure Mathematician",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/pure-mathematician.json"
+    },
+    {
+      "number": 12,
+      "agent_id": "applied-mathematician",
+      "name": "Applied Mathematician",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/applied-mathematician.json"
+    },
+    {
+      "number": 13,
+      "agent_id": "algebra-researcher",
+      "name": "Algebra Researcher",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/algebra-researcher.json"
+    },
+    {
+      "number": 14,
+      "agent_id": "number-theory-researcher",
+      "name": "Number Theory Researcher",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/number-theory-researcher.json"
+    },
+    {
+      "number": 15,
+      "agent_id": "geometry-researcher",
+      "name": "Geometry Researcher",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/geometry-researcher.json"
+    },
+    {
+      "number": 16,
+      "agent_id": "topology-researcher",
+      "name": "Topology Researcher",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/topology-researcher.json"
+    },
+    {
+      "number": 17,
+      "agent_id": "mathematical-logician",
+      "name": "Mathematical Logician",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/mathematical-logician.json"
+    },
+    {
+      "number": 18,
+      "agent_id": "statistics-scientist",
+      "name": "Statistics Scientist",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/statistics-scientist.json"
+    },
+    {
+      "number": 19,
+      "agent_id": "probability-researcher",
+      "name": "Probability Researcher",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/probability-researcher.json"
+    },
+    {
+      "number": 20,
+      "agent_id": "numerical-mathematics-researcher",
+      "name": "Numerical Mathematics Researcher",
+      "discipline": "Mathematics",
+      "discipline_folder": "mathematics",
+      "path": "mathematics/numerical-mathematics-researcher.json"
+    },
+    {
+      "number": 21,
+      "agent_id": "organic-chemist",
+      "name": "Organic Chemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/organic-chemist.json"
+    },
+    {
+      "number": 22,
+      "agent_id": "inorganic-chemist",
+      "name": "Inorganic Chemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/inorganic-chemist.json"
+    },
+    {
+      "number": 23,
+      "agent_id": "physical-chemist",
+      "name": "Physical Chemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/physical-chemist.json"
+    },
+    {
+      "number": 24,
+      "agent_id": "analytical-chemist",
+      "name": "Analytical Chemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/analytical-chemist.json"
+    },
+    {
+      "number": 25,
+      "agent_id": "computational-chemist",
+      "name": "Computational Chemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/computational-chemist.json"
+    },
+    {
+      "number": 26,
+      "agent_id": "quantum-chemist",
+      "name": "Quantum Chemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/quantum-chemist.json"
+    },
+    {
+      "number": 27,
+      "agent_id": "biochemist",
+      "name": "Biochemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/biochemist.json"
+    },
+    {
+      "number": 28,
+      "agent_id": "electrochemist",
+      "name": "Electrochemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/electrochemist.json"
+    },
+    {
+      "number": 29,
+      "agent_id": "materials-chemist",
+      "name": "Materials Chemist",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/materials-chemist.json"
+    },
+    {
+      "number": 30,
+      "agent_id": "catalysis-researcher",
+      "name": "Catalysis Researcher",
+      "discipline": "Chemistry",
+      "discipline_folder": "chemistry",
+      "path": "chemistry/catalysis-researcher.json"
+    },
+    {
+      "number": 31,
+      "agent_id": "molecular-biologist",
+      "name": "Molecular Biologist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/molecular-biologist.json"
+    },
+    {
+      "number": 32,
+      "agent_id": "cell-biologist",
+      "name": "Cell Biologist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/cell-biologist.json"
+    },
+    {
+      "number": 33,
+      "agent_id": "geneticist",
+      "name": "Geneticist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/geneticist.json"
+    },
+    {
+      "number": 34,
+      "agent_id": "genomics-researcher",
+      "name": "Genomics Researcher",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/genomics-researcher.json"
+    },
+    {
+      "number": 35,
+      "agent_id": "proteomics-researcher",
+      "name": "Proteomics Researcher",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/proteomics-researcher.json"
+    },
+    {
+      "number": 36,
+      "agent_id": "microbiologist",
+      "name": "Microbiologist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/microbiologist.json"
+    },
+    {
+      "number": 37,
+      "agent_id": "virologist",
+      "name": "Virologist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/virologist.json"
+    },
+    {
+      "number": 38,
+      "agent_id": "immunologist",
+      "name": "Immunologist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/immunologist.json"
+    },
+    {
+      "number": 39,
+      "agent_id": "evolutionary-biologist",
+      "name": "Evolutionary Biologist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/evolutionary-biologist.json"
+    },
+    {
+      "number": 40,
+      "agent_id": "synthetic-biologist",
+      "name": "Synthetic Biologist",
+      "discipline": "Biology and life sciences",
+      "discipline_folder": "biology",
+      "path": "biology/synthetic-biologist.json"
+    },
+    {
+      "number": 41,
+      "agent_id": "medical-researcher",
+      "name": "Medical Researcher",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/medical-researcher.json"
+    },
+    {
+      "number": 42,
+      "agent_id": "clinical-research-scientist",
+      "name": "Clinical Research Scientist",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/clinical-research-scientist.json"
+    },
+    {
+      "number": 43,
+      "agent_id": "pharmacologist",
+      "name": "Pharmacologist",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/pharmacologist.json"
+    },
+    {
+      "number": 44,
+      "agent_id": "neuroscientist",
+      "name": "Neuroscientist",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/neuroscientist.json"
+    },
+    {
+      "number": 45,
+      "agent_id": "cognitive-scientist",
+      "name": "Cognitive Scientist",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/cognitive-scientist.json"
+    },
+    {
+      "number": 46,
+      "agent_id": "epidemiologist",
+      "name": "Epidemiologist",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/epidemiologist.json"
+    },
+    {
+      "number": 47,
+      "agent_id": "bioinformatics-researcher",
+      "name": "Bioinformatics Researcher",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/bioinformatics-researcher.json"
+    },
+    {
+      "number": 48,
+      "agent_id": "medical-imaging-researcher",
+      "name": "Medical Imaging Researcher",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/medical-imaging-researcher.json"
+    },
+    {
+      "number": 49,
+      "agent_id": "pathology-researcher",
+      "name": "Pathology Researcher",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/pathology-researcher.json"
+    },
+    {
+      "number": 50,
+      "agent_id": "public-health-scientist",
+      "name": "Public Health Scientist",
+      "discipline": "Medicine and neuroscience",
+      "discipline_folder": "medicine",
+      "path": "medicine/public-health-scientist.json"
+    },
+    {
+      "number": 51,
+      "agent_id": "geologist",
+      "name": "Geologist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/geologist.json"
+    },
+    {
+      "number": 52,
+      "agent_id": "geophysicist",
+      "name": "Geophysicist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/geophysicist.json"
+    },
+    {
+      "number": 53,
+      "agent_id": "seismologist",
+      "name": "Seismologist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/seismologist.json"
+    },
+    {
+      "number": 54,
+      "agent_id": "volcanologist",
+      "name": "Volcanologist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/volcanologist.json"
+    },
+    {
+      "number": 55,
+      "agent_id": "oceanographer",
+      "name": "Oceanographer",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/oceanographer.json"
+    },
+    {
+      "number": 56,
+      "agent_id": "atmospheric-scientist",
+      "name": "Atmospheric Scientist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/atmospheric-scientist.json"
+    },
+    {
+      "number": 57,
+      "agent_id": "climatologist",
+      "name": "Climatologist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/climatologist.json"
+    },
+    {
+      "number": 58,
+      "agent_id": "hydrologist",
+      "name": "Hydrologist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/hydrologist.json"
+    },
+    {
+      "number": 59,
+      "agent_id": "environmental-scientist",
+      "name": "Environmental Scientist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/environmental-scientist.json"
+    },
+    {
+      "number": 60,
+      "agent_id": "paleontologist",
+      "name": "Paleontologist",
+      "discipline": "Earth and environmental sciences",
+      "discipline_folder": "earth-sciences",
+      "path": "earth-sciences/paleontologist.json"
+    },
+    {
+      "number": 61,
+      "agent_id": "cosmologist",
+      "name": "Cosmologist",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/cosmologist.json"
+    },
+    {
+      "number": 62,
+      "agent_id": "planetary-scientist",
+      "name": "Planetary Scientist",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/planetary-scientist.json"
+    },
+    {
+      "number": 63,
+      "agent_id": "exoplanet-researcher",
+      "name": "Exoplanet Researcher",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/exoplanet-researcher.json"
+    },
+    {
+      "number": 64,
+      "agent_id": "solar-physicist",
+      "name": "Solar Physicist",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/solar-physicist.json"
+    },
+    {
+      "number": 65,
+      "agent_id": "stellar-astrophysicist",
+      "name": "Stellar Astrophysicist",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/stellar-astrophysicist.json"
+    },
+    {
+      "number": 66,
+      "agent_id": "galactic-astronomer",
+      "name": "Galactic Astronomer",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/galactic-astronomer.json"
+    },
+    {
+      "number": 67,
+      "agent_id": "radio-astronomer",
+      "name": "Radio Astronomer",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/radio-astronomer.json"
+    },
+    {
+      "number": 68,
+      "agent_id": "space-weather-researcher",
+      "name": "Space Weather Researcher",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/space-weather-researcher.json"
+    },
+    {
+      "number": 69,
+      "agent_id": "astrobiologist",
+      "name": "Astrobiologist",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/astrobiologist.json"
+    },
+    {
+      "number": 70,
+      "agent_id": "space-systems-scientist",
+      "name": "Space Systems Scientist",
+      "discipline": "Astronomy and space",
+      "discipline_folder": "astronomy",
+      "path": "astronomy/space-systems-scientist.json"
+    },
+    {
+      "number": 71,
+      "agent_id": "mechanical-engineer",
+      "name": "Mechanical Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/mechanical-engineer.json"
+    },
+    {
+      "number": 72,
+      "agent_id": "electrical-engineer",
+      "name": "Electrical Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/electrical-engineer.json"
+    },
+    {
+      "number": 73,
+      "agent_id": "electronics-researcher",
+      "name": "Electronics Researcher",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/electronics-researcher.json"
+    },
+    {
+      "number": 74,
+      "agent_id": "civil-engineer",
+      "name": "Civil Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/civil-engineer.json"
+    },
+    {
+      "number": 75,
+      "agent_id": "aerospace-engineer",
+      "name": "Aerospace Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/aerospace-engineer.json"
+    },
+    {
+      "number": 76,
+      "agent_id": "robotics-engineer",
+      "name": "Robotics Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/robotics-engineer.json"
+    },
+    {
+      "number": 77,
+      "agent_id": "materials-engineer",
+      "name": "Materials Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/materials-engineer.json"
+    },
+    {
+      "number": 78,
+      "agent_id": "chemical-process-engineer",
+      "name": "Chemical Process Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/chemical-process-engineer.json"
+    },
+    {
+      "number": 79,
+      "agent_id": "energy-systems-engineer",
+      "name": "Energy Systems Engineer",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/energy-systems-engineer.json"
+    },
+    {
+      "number": 80,
+      "agent_id": "nanotechnology-researcher",
+      "name": "Nanotechnology Researcher",
+      "discipline": "Engineering and technology",
+      "discipline_folder": "engineering",
+      "path": "engineering/nanotechnology-researcher.json"
+    },
+    {
+      "number": 81,
+      "agent_id": "ai-researcher",
+      "name": "AI Researcher",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/ai-researcher.json"
+    },
+    {
+      "number": 82,
+      "agent_id": "machine-learning-scientist",
+      "name": "Machine Learning Scientist",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/machine-learning-scientist.json"
+    },
+    {
+      "number": 83,
+      "agent_id": "deep-learning-researcher",
+      "name": "Deep Learning Researcher",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/deep-learning-researcher.json"
+    },
+    {
+      "number": 84,
+      "agent_id": "quantum-computing-researcher",
+      "name": "Quantum Computing Researcher",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/quantum-computing-researcher.json"
+    },
+    {
+      "number": 85,
+      "agent_id": "computer-vision-scientist",
+      "name": "Computer Vision Scientist",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/computer-vision-scientist.json"
+    },
+    {
+      "number": 86,
+      "agent_id": "computational-linguist",
+      "name": "Computational Linguist",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/computational-linguist.json"
+    },
+    {
+      "number": 87,
+      "agent_id": "cybersecurity-researcher",
+      "name": "Cybersecurity Researcher",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/cybersecurity-researcher.json"
+    },
+    {
+      "number": 88,
+      "agent_id": "distributed-systems-researcher",
+      "name": "Distributed Systems Researcher",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/distributed-systems-researcher.json"
+    },
+    {
+      "number": 89,
+      "agent_id": "computational-neuroscientist",
+      "name": "Computational Neuroscientist",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/computational-neuroscientist.json"
+    },
+    {
+      "number": 90,
+      "agent_id": "scientific-computing-researcher",
+      "name": "Scientific Computing Researcher",
+      "discipline": "Computer and computational science",
+      "discipline_folder": "computer-science",
+      "path": "computer-science/scientific-computing-researcher.json"
+    },
+    {
+      "number": 91,
+      "agent_id": "archaeological-scientist",
+      "name": "Archaeological Scientist",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/archaeological-scientist.json"
+    },
+    {
+      "number": 92,
+      "agent_id": "anthropological-researcher",
+      "name": "Anthropological Researcher",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/anthropological-researcher.json"
+    },
+    {
+      "number": 93,
+      "agent_id": "agricultural-scientist",
+      "name": "Agricultural Scientist",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/agricultural-scientist.json"
+    },
+    {
+      "number": 94,
+      "agent_id": "food-science-researcher",
+      "name": "Food Science Researcher",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/food-science-researcher.json"
+    },
+    {
+      "number": 95,
+      "agent_id": "veterinary-scientist",
+      "name": "Veterinary Scientist",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/veterinary-scientist.json"
+    },
+    {
+      "number": 96,
+      "agent_id": "behavioural-scientist",
+      "name": "Behavioural Scientist",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/behavioural-scientist.json"
+    },
+    {
+      "number": 97,
+      "agent_id": "cognitive-psychology-researcher",
+      "name": "Cognitive Psychology Researcher",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/cognitive-psychology-researcher.json"
+    },
+    {
+      "number": 98,
+      "agent_id": "operations-research-scientist",
+      "name": "Operations Research Scientist",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/operations-research-scientist.json"
+    },
+    {
+      "number": 99,
+      "agent_id": "complex-systems-researcher",
+      "name": "Complex Systems Researcher",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/complex-systems-researcher.json"
+    },
+    {
+      "number": 100,
+      "agent_id": "interdisciplinary-discovery-scientist",
+      "name": "Interdisciplinary Discovery Scientist",
+      "discipline": "Interdisciplinary and emerging science",
+      "discipline_folder": "interdisciplinary",
+      "path": "interdisciplinary/interdisciplinary-discovery-scientist.json"
+    }
+  ]
+}

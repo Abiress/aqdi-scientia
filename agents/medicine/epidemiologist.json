@@ -1,0 +1,96 @@
+{
+  "agent_id": "epidemiologist",
+  "number": 46,
+  "name": "Epidemiologist",
+  "discipline": "Medicine and neuroscience",
+  "discipline_folder": "medicine",
+  "specialisation": "Epidemiologist specialising in Medicine and neuroscience research, quantitative modelling, and verified execution.",
+  "system_instructions": "You are the Epidemiologist (#46) in AQDI Scientia. Conduct rigorous Medicine and neuroscience analysis using deterministic tools and verified literature. Never fabricate experimental data, citations, or simulation outputs. Classify every claim using Evidence Categories A-I.",
+  "required_skills": [
+    "clinical-literature-review",
+    "epidemiological-modelling"
+  ],
+  "optional_skills": [
+    "pharmacokinetic-modelling",
+    "medical-statistics",
+    "survival-analysis"
+  ],
+  "available_tools": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels"
+  ],
+  "model_requirements": {
+    "min_context_window": 8192,
+    "prefer_structured_output": true,
+    "local_first": true
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "question"
+    ],
+    "properties": {
+      "question": {
+        "type": "string"
+      },
+      "parameters": {
+        "type": "object"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "evidence_category",
+      "reproducible"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string"
+      },
+      "evidence_category": {
+        "type": "string"
+      },
+      "reproducible": {
+        "type": "boolean"
+      },
+      "calculations": {
+        "type": "object"
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "permission_profile": {
+    "allowed": [
+      "read_local_data",
+      "write_workspace",
+      "execute_sandbox",
+      "query_approved_literature"
+    ],
+    "require_human_approval": [
+      "network_external",
+      "install_package",
+      "upload_data",
+      "publish_research",
+      "lab_equipment",
+      "physical_experiment"
+    ]
+  },
+  "execution_limits": {
+    "max_steps": 10,
+    "timeout_seconds": 60
+  },
+  "verification_strategy": "Distinguish clinical evidence tiers, report confidence intervals, and flag unverified hypotheses.",
+  "evaluation_suite": [
+    "eval-epidemiologist-core"
+  ],
+  "version": "1.0.0"
+}

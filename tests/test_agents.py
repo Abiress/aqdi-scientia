@@ -1,0 +1,34 @@
+"""Tests for all 100 specialised scientific agents."""
+
+from core.agent_runtime.registry import AgentRegistry
+from core.skill_runtime.registry import SkillRegistry
+
+
+def test_all_100_agents_registered_and_unique() -> None:
+    agent_reg = AgentRegistry()
+    agents = agent_reg.list_agents()
+    assert len(agents) == 100
+
+    ids = [a.agent_id for a in agents]
+    numbers = [a.number for a in agents]
+    assert len(set(ids)) == 100
+    assert numbers == list(range(1, 101))
+
+
+def test_agent_required_skills_exist_in_skill_registry() -> None:
+    agent_reg = AgentRegistry()
+    skill_reg = SkillRegistry()
+    skill_ids = {s.skill_id for s in skill_reg.list_skills()}
+
+    for agent in agent_reg.list_agents():
+        assert len(agent.required_skills) >= 1
+        for sid in agent.required_skills + agent.optional_skills:
+            assert sid in skill_ids, f"Agent {agent.agent_id} references unknown skill {sid}"
+
+
+def test_agent_selection_for_thermal_conductivity() -> None:
+    agent_reg = AgentRegistry()
+    selected = agent_reg.select_for_question(
+        "Investigate whether a proposed material could have unusual thermal conductivity."
+    )
+    assert len(selected) >= 1

@@ -1,0 +1,16 @@
+"""Executable script for skill: hamiltonian-mechanics."""
+
+import json
+import sys
+from scientific_tools.skill_kernels import run_kernel
+
+
+def main() -> None:
+    raw = sys.stdin.read().strip()
+    payload = json.loads(raw) if raw else {}
+    result = run_kernel("physics", "hamiltonian-mechanics", payload)
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

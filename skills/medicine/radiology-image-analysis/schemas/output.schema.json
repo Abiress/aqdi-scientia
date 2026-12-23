@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "skill_id",
+    "status",
+    "evidence_category",
+    "metrics"
+  ],
+  "properties": {
+    "skill_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "evidence_category": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "object"
+    }
+  }
+}
