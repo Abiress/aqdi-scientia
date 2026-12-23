@@ -69,6 +69,17 @@ def test_fastapi_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
     assert ver_resp.status_code == 200
     assert ver_resp.json()["passed"] is True
 
+    nov_resp = client.post(
+        "/api/v1/discovery/novelty",
+        json={
+            "question": "Quantum spin liquid entanglement entropy",
+            "computational_support": True,
+            "local_reference_titles": ["Quantum spin liquid entanglement entropy scaling"],
+        },
+    )
+    assert nov_resp.status_code == 200
+    assert nov_resp.json()["verdict"] == "SIMILAR_TO_EXISTING"
+
     status_resp = client.get("/api/v1/system/status")
     assert status_resp.status_code == 200
     assert status_resp.json()["agents_registered"] == 100

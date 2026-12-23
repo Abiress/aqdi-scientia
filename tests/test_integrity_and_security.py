@@ -1,6 +1,6 @@
 """Tests for scientific integrity, permissions, sandbox, and secret scanning."""
 
-from core.config.settings import get_settings
+from core.config.settings import get_settings, reset_settings
 from core.permissions.policy import PermissionProfile, PermissionScope, check_permission
 from core.verification.integrity import (
     EvidenceCategory,
@@ -11,6 +11,7 @@ from core.verification.integrity import (
     verify_numerical_tolerance,
     verify_symbolic_equality,
 )
+from core.verification.novelty import NoveltyVerdict, assess_discovery_novelty
 
 
 def test_symbolic_and_numerical_verification() -> None:
@@ -59,3 +60,30 @@ def test_permission_enforcement_blocks_autonomous_lab_equipment() -> None:
 def test_repository_has_no_secrets() -> None:
     findings = scan_repository_secrets(get_settings().project_root)
     assert findings == [], f"Secret scan findings: {findings}"
+
+
+def test_discovery_novelty_verdicts(monkeypatch) -> None:
+    monkeypatch.setenv("SCIENTIA_OFFLINE_MODE", "true")
+    reset_settings()
+
+    # 1. Offline with no references -> UNKNOWN ("I don't know")
+    unknown = assess_discovery_novelty("Anomalous phonon transport in twisted bilayer graphene")
+    assert unknown.verdict == NoveltyVerdict.UNKNOWN_INSUFFICIENT_EVIDENCE
+
+    # 2. Matches existing reference -> SIMILAR_TO_EXISTING
+    similar = assess_discovery_novelty(
+        "Anomalous phonon transport in twisted bilayer graphene",
+        computational_support=True,
+        local_reference_titles=["Anomalous phonon transport in twisted bilayer graphene crystals"],
+    )
+    assert similar.verdict == NoveltyVerdict.SIMILAR_TO_EXISTING
+    assert similar.max_similarity >= 0.35
+
+    # 3. Low similarity + validated computation -> POTENTIALLY_NOVEL
+    novel = assess_discovery_novelty(
+        "Topological magnon Hall conductivity in kagome antiferromagnets",
+        computational_support=True,
+        local_reference_titles=["Classical Newtonian orbit perturbations in binary stars"],
+    )
+    assert novel.verdict == NoveltyVerdict.POTENTIALLY_NOVEL
+    reset_settings()

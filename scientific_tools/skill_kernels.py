@@ -209,6 +209,28 @@ def run_kernel(category_folder: str, skill_id: str, payload: dict[str, Any]) -> 
 
     # 18. Scientific Research & Publishing
     if category_folder == "research":
+        if "novelty" in skill_id or "claim" in skill_id:
+            query = str(payload.get("query", ""))
+            refs = [str(r) for r in payload.get("reference_titles", [])]
+            if not query or not refs:
+                return _result(skill_id, {
+                    "verdict": "UNKNOWN_INSUFFICIENT_EVIDENCE",
+                    "reason": "Insufficient query or reference_titles to assess similarity/novelty.",
+                    "max_similarity": 0.0,
+                })
+            q_toks = {t for t in query.lower().split() if len(t) > 2}
+            sims = []
+            for ref in refs:
+                r_toks = {t for t in ref.lower().split() if len(t) > 2}
+                score = len(q_toks & r_toks) / len(q_toks | r_toks) if (q_toks and r_toks) else 0.0
+                sims.append(round(score, 4))
+            max_sim = max(sims) if sims else 0.0
+            verdict = "SIMILAR_TO_EXISTING" if max_sim >= 0.35 else "POTENTIALLY_NOVEL"
+            return _result(skill_id, {
+                "verdict": verdict,
+                "max_similarity": max_sim,
+                "checked_references": len(refs),
+            })
         # Compute h-index from citation counts
         cites = sorted([int(x) for x in arr], reverse=True)
         h_idx = sum(1 for i, c in enumerate(cites, start=1) if c >= i)

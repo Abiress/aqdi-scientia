@@ -19,6 +19,7 @@ from core.provenance.tracker import collect_software_versions, hash_bytes
 from core.skill_runtime.registry import SkillRegistry
 from core.tool_registry.registry import detect_scientific_tools
 from core.verification.integrity import EvidenceCategory, ScientificClaim, validate_claim_integrity
+from core.verification.novelty import NoveltyVerdict, assess_discovery_novelty
 
 
 class MultiAgentOrchestrator:
@@ -230,6 +231,7 @@ class MultiAgentOrchestrator:
         self,
         research_id: str,
         skill_inputs: dict[str, dict[str, Any]] | None = None,
+        local_reference_titles: list[str] | None = None,
     ) -> dict[str, Any]:
         """Execute planned skills through selected agents and record structured messages & provenance."""
         project = self.get_research(research_id)
@@ -280,10 +282,41 @@ class MultiAgentOrchestrator:
                     if valid_claim:
                         claims.append(claim.model_dump())
 
+        computational_support = any(
+            bool(r.get("success")) and bool(r.get("validated"))
+            for r in skill_outputs.values()
+        )
+        novelty = assess_discovery_novelty(
+            question=project["question"],
+            computational_support=computational_support,
+            local_reference_titles=local_reference_titles,
+        )
+        if novelty.verdict == NoveltyVerdict.POTENTIALLY_NOVEL:
+            claims.append(
+                ScientificClaim(
+                    statement=novelty.confidence_note,
+                    category=EvidenceCategory.H_PROPOSED_HYPOTHESES,
+                    sources=[w.doi or w.url or w.title for w in novelty.closest_works[:2]],
+                    verified=False,
+                    verification_method="novelty_assessment",
+                ).model_dump()
+            )
+        elif novelty.verdict == NoveltyVerdict.UNKNOWN_INSUFFICIENT_EVIDENCE:
+            claims.append(
+                ScientificClaim(
+                    statement=novelty.confidence_note,
+                    category=EvidenceCategory.I_UNVERIFIED_AI_SUGGESTION,
+                    sources=[],
+                    verified=False,
+                    verification_method="novelty_assessment",
+                ).model_dump()
+            )
+
         results = {
             "messages": messages,
             "skill_outputs": skill_outputs,
             "claims": claims,
+            "novelty_assessment": novelty.model_dump(),
             "tools_snapshot": tools_available,
         }
 

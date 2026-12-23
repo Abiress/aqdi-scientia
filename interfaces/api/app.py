@@ -21,6 +21,7 @@ from core.verification.integrity import (
     verify_numerical_tolerance,
     verify_symbolic_equality,
 )
+from core.verification.novelty import assess_discovery_novelty
 
 
 @asynccontextmanager
@@ -71,6 +72,13 @@ class VerificationRequest(BaseModel):
     computed: float | None = None
     expected: float | None = None
     rel_tol: float = 1e-6
+
+
+class NoveltyCheckRequest(BaseModel):
+    question: str
+    computational_support: bool = False
+    local_reference_titles: list[str] = Field(default_factory=list)
+    similarity_threshold: float = 0.35
 
 
 @app.get("/api/v1/health")
@@ -257,6 +265,17 @@ def verify_claim(body: VerificationRequest) -> dict[str, Any]:
             raise HTTPException(status_code=400, detail="computed and expected required for numerical verification")
         return verify_numerical_tolerance(body.computed, body.expected, rel_tol=body.rel_tol).model_dump()
     raise HTTPException(status_code=400, detail="Unsupported verification mode")
+
+
+@app.post("/api/v1/discovery/novelty")
+def check_discovery_novelty(body: NoveltyCheckRequest) -> dict[str, Any]:
+    """Assess whether a finding is SIMILAR_TO_EXISTING, POTENTIALLY_NOVEL, or UNKNOWN_INSUFFICIENT_EVIDENCE."""
+    return assess_discovery_novelty(
+        question=body.question,
+        computational_support=body.computational_support,
+        local_reference_titles=body.local_reference_titles or None,
+        similarity_threshold=body.similarity_threshold,
+    ).model_dump()
 
 
 @app.get("/api/v1/system/status")
