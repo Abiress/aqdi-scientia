@@ -17,18 +17,47 @@ from providers.base.adapter import (
 )
 from providers.cloud_and_hf import (
     AnthropicProvider,
+    DeepSeekProvider,
     GeminiProvider,
+    GroqProvider,
     HuggingFaceProvider,
+    KrutrimProvider,
+    MistralProvider,
+    MoonshotProvider,
     OpenRouterProvider,
+    QwenProvider,
+    SarvamProvider,
+    YiProvider,
+    ZhipuProvider,
 )
 from providers.llama_cpp.provider import LlamaCppProvider
 from providers.ollama.provider import OllamaProvider
 from providers.openai_compatible.provider import OpenAICompatibleProvider
 from providers.vllm.provider import VLLMProvider
 
+PROVIDER_GROUPS: dict[str, str] = {
+    "ollama": "local",
+    "llama_cpp": "local",
+    "vllm": "local",
+    "huggingface": "local",
+    "openai": "global",
+    "anthropic": "global",
+    "google": "global",
+    "openrouter": "global",
+    "mistral": "global",
+    "groq": "global",
+    "sarvam": "indian",
+    "krutrim": "indian",
+    "deepseek": "chinese",
+    "qwen": "chinese",
+    "zhipu": "chinese",
+    "moonshot": "chinese",
+    "yi": "chinese",
+}
+
 
 class ModelRouter:
-    """Routes inference requests across local and optional online providers."""
+    """Routes inference requests across local, Indian, Chinese, and global providers."""
 
     def __init__(self, database_url: str | None = None) -> None:
         self.database_url = database_url
@@ -41,7 +70,29 @@ class ModelRouter:
             "anthropic": AnthropicProvider(),
             "google": GeminiProvider(),
             "openrouter": OpenRouterProvider(),
+            "mistral": MistralProvider(),
+            "groq": GroqProvider(),
+            "sarvam": SarvamProvider(),
+            "krutrim": KrutrimProvider(),
+            "deepseek": DeepSeekProvider(),
+            "qwen": QwenProvider(),
+            "zhipu": ZhipuProvider(),
+            "moonshot": MoonshotProvider(),
+            "yi": YiProvider(),
         }
+
+    def list_provider_metadata(self) -> list[dict[str, Any]]:
+        """Return all supported providers with region/group and live availability."""
+        avail = self.detect_available_providers()
+        return [
+            {
+                "provider": name,
+                "group": PROVIDER_GROUPS.get(name, "other"),
+                "is_local": prov.is_local,
+                "available": avail.get(name, False),
+            }
+            for name, prov in self.providers.items()
+        ]
 
     def detect_available_providers(self) -> dict[str, bool]:
         """Probe which providers are currently reachable/configured."""
@@ -133,10 +184,15 @@ class ModelRouter:
         elif active and active.get("provider") in self.providers:
             order.append(str(active["provider"]))
 
+        online_order = [
+            "openai", "anthropic", "google", "deepseek", "qwen", "sarvam",
+            "krutrim", "zhipu", "moonshot", "yi", "mistral", "groq", "openrouter",
+        ]
+        local_order = ["ollama", "llama_cpp", "vllm"]
         if settings.execution_mode == "online_preferred" and not settings.offline_mode:
-            order.extend(["openai", "anthropic", "google", "openrouter", "ollama", "llama_cpp", "vllm"])
+            order.extend(online_order + local_order)
         else:
-            order.extend(["ollama", "llama_cpp", "vllm", "openai", "anthropic", "google", "openrouter"])
+            order.extend(local_order + online_order)
 
         seen: set[str] = set()
         rejection_reasons: list[str] = []

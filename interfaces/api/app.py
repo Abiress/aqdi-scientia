@@ -122,9 +122,19 @@ def list_models() -> dict[str, Any]:
     router = ModelRouter()
     return {
         "providers": router.detect_available_providers(),
+        "provider_metadata": router.list_provider_metadata(),
         "active_model": router.get_active_model(),
         "discovered_models": [m.model_dump() for m in router.list_all_models()],
     }
+
+
+@app.get("/api/v1/models/providers")
+def list_model_providers(group: str | None = None) -> dict[str, Any]:
+    """List all supported model providers (local, indian, chinese, global)."""
+    items = ModelRouter().list_provider_metadata()
+    if group:
+        items = [p for p in items if p["group"] == group.lower()]
+    return {"total": len(items), "providers": items}
 
 
 @app.post("/api/v1/models/configure", dependencies=[Depends(require_api_key)])

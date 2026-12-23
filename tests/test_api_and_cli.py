@@ -52,15 +52,34 @@ def test_fastapi_endpoints_end_to_end(tmp_path: Path, monkeypatch) -> None:
     assert status_resp.json()["agents_registered"] == 100
     assert status_resp.json()["skills_registered"] == 500
 
+    indian_resp = client.get("/api/v1/models/providers?group=indian")
+    assert indian_resp.status_code == 200
+    assert {p["provider"] for p in indian_resp.json()["providers"]} == {"sarvam", "krutrim"}
+
+    chinese_resp = client.get("/api/v1/models/providers?group=chinese")
+    assert chinese_resp.status_code == 200
+    assert {p["provider"] for p in chinese_resp.json()["providers"]} == {
+        "deepseek", "qwen", "zhipu", "moonshot", "yi"
+    }
+
+    global_resp = client.get("/api/v1/models/providers?group=global")
+    assert global_resp.status_code == 200
+    assert "anthropic" in {p["provider"] for p in global_resp.json()["providers"]}
+
 
 def test_offline_mode_disables_online_providers(monkeypatch) -> None:
     monkeypatch.setenv("SCIENTIA_OFFLINE_MODE", "true")
     monkeypatch.setenv("OPENAI_API_KEY", "dummy-not-used-offline")
+    monkeypatch.setenv("SARVAM_API_KEY", "dummy-not-used-offline")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "dummy-not-used-offline")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "dummy-not-used-offline")
     reset_settings()
     avail = ModelRouter().detect_available_providers()
     assert avail["openai"] is False
     assert avail["anthropic"] is False
     assert avail["google"] is False
+    assert avail["sarvam"] is False
+    assert avail["deepseek"] is False
     reset_settings()
 
 

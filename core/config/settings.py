@@ -52,9 +52,56 @@ class ScientiaSettings(BaseSettings):
         alias="OPENAI_BASE_URL",
     )
     anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
+    anthropic_base_url: str = Field(
+        default="https://api.anthropic.com",
+        alias="ANTHROPIC_BASE_URL",
+    )
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     openrouter_api_key: str = Field(default="", alias="OPENROUTER_API_KEY")
     huggingface_token: str = Field(default="", alias="HUGGINGFACE_TOKEN")
+
+    # Indian AI model providers
+    sarvam_api_key: str = Field(default="", alias="SARVAM_API_KEY")
+    sarvam_base_url: str = Field(
+        default="https://api.sarvam.ai/v1",
+        alias="SARVAM_BASE_URL",
+    )
+    krutrim_api_key: str = Field(default="", alias="KRUTRIM_API_KEY")
+    krutrim_base_url: str = Field(
+        default="https://cloud.olakrutrim.com/v1",
+        alias="KRUTRIM_BASE_URL",
+    )
+
+    # Chinese AI model providers
+    deepseek_api_key: str = Field(default="", alias="DEEPSEEK_API_KEY")
+    deepseek_base_url: str = Field(
+        default="https://api.deepseek.com/v1",
+        alias="DEEPSEEK_BASE_URL",
+    )
+    qwen_api_key: str = Field(default="", alias="QWEN_API_KEY")
+    qwen_base_url: str = Field(
+        default="https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        alias="QWEN_BASE_URL",
+    )
+    zhipu_api_key: str = Field(default="", alias="ZHIPU_API_KEY")
+    zhipu_base_url: str = Field(
+        default="https://open.bigmodel.cn/api/paas/v4",
+        alias="ZHIPU_BASE_URL",
+    )
+    moonshot_api_key: str = Field(default="", alias="MOONSHOT_API_KEY")
+    moonshot_base_url: str = Field(
+        default="https://api.moonshot.cn/v1",
+        alias="MOONSHOT_BASE_URL",
+    )
+    yi_api_key: str = Field(default="", alias="YI_API_KEY")
+    yi_base_url: str = Field(
+        default="https://api.lingyiwanwu.com/v1",
+        alias="YI_BASE_URL",
+    )
+
+    # Additional global providers
+    mistral_api_key: str = Field(default="", alias="MISTRAL_API_KEY")
+    groq_api_key: str = Field(default="", alias="GROQ_API_KEY")
 
     # Optional deployed API key
     scientia_api_key: str = Field(default="", alias="SCIENTIA_API_KEY")
