@@ -5,6 +5,7 @@
 [![Security Audit](https://github.com/Abiress/aqdi-scientia/actions/workflows/security.yml/badge.svg)](https://github.com/Abiress/aqdi-scientia/actions/workflows/security.yml)
 [![Skill & Agent Validation](https://github.com/Abiress/aqdi-scientia/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/Abiress/aqdi-scientia/actions/workflows/skill-validation.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-059669.svg)](CHANGELOG.md)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![GitHub stars](https://img.shields.io/github/stars/Abiress/aqdi-scientia?style=flat)](https://github.com/Abiress/aqdi-scientia/stargazers)
 [![Scientific Agents: 100](https://img.shields.io/badge/Scientific_Agents-100-0F766E.svg)](agents/registry.json)
@@ -30,6 +31,24 @@ AQDI Scientia (`aqdi-scientia`) is an open-source, model-independent, multi-agen
 - **Scientific Claim & Citation Verification**: Separate established knowledge, peer-reviewed evidence, preprints, reproducible computations, simulations, experimental measurements, theoretical derivations, hypotheses, and unverified AI suggestions (Evidence Categories A–I).
 - **Offline & Air-Gapped Research**: Operate completely offline with local LLMs (Ollama, llama.cpp, vLLM) and deterministic scientific libraries without paid cloud API keys.
 - **Extensible Agent Skills Marketplace**: Install, remove, validate, and contribute modular skills following the Open Agent Skills standard (`SKILL.md` + JSON schemas + `execute.py` + `validate.py` + `tests/`).
+
+---
+
+## How It Works
+
+```mermaid
+flowchart TD
+    U["Researcher Prompt & Optional Dataset Upload"] -->|"human_approved=true + SHA-256"| O["Multi-Agent Orchestrator"]
+    O -->|"Selects Cross-Disciplinary Specialists"| A["100 Scientific Agents"]
+    A -->|"Progressive Discovery & Activation"| S["500 Executable Agent Skills"]
+    S -->|"JSON Schema Validation"| SB["Isolated Subprocess Sandbox"]
+    SB -->|"Deterministic Kernels (SymPy / NumPy / SciPy)"| V["Scientific Integrity Engine"]
+    O -->|"Capability Negotiation (Local-First)"| MR["Model Router (Ollama / Indian / Chinese / Global AI)"]
+    O -->|"Prior-Art & DOI Lookup"| LC["Literature Connectors (OpenAlex / Europe PMC / Crossref)"]
+    LC --> N["Discovery & Novelty Engine"]
+    V --> N
+    N -->|"SIMILAR_TO_EXISTING | POTENTIALLY_NOVEL | UNKNOWN"| R["Reproducible Report (Markdown / JSON + Provenance + Audit Log)"]
+```
 
 ---
 
@@ -126,7 +145,7 @@ If you use **AQDI Scientia**, its **100 Scientific Agents**, **500 Agent Skills*
   year         = {2026},
   month        = dec,
   publisher    = {AQDI --- Artificial Quantum Dyson Intelligence},
-  version      = {0.1.0},
+  version      = {0.2.0},
   license      = {Apache-2.0},
   url          = {https://github.com/Abiress/aqdi-scientia},
   note         = {100 specialised scientific agents and 500 executable Agent Skills with reproducible provenance}
@@ -135,7 +154,7 @@ If you use **AQDI Scientia**, its **100 Scientific Agents**, **500 Agent Skills*
 
 ### APA
 
-> Maheshwari, A. (2026). *AQDI Scientia: The Open Scientific Agent & AI Co-Scientist Ecosystem* (Version 0.1.0) [Computer software]. AQDI — Artificial Quantum Dyson Intelligence. https://github.com/Abiress/aqdi-scientia
+> Maheshwari, A. (2026). *AQDI Scientia: The Open Scientific Agent & AI Co-Scientist Ecosystem* (Version 0.2.0) [Computer software]. AQDI — Artificial Quantum Dyson Intelligence. https://github.com/Abiress/aqdi-scientia
 
 Machine-readable citation metadata is available in [CITATION.cff](CITATION.cff).
 

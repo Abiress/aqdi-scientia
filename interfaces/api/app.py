@@ -33,7 +33,7 @@ async def _lifespan(_app: FastAPI):
 app = FastAPI(
     title="AQDI Scientia API",
     description="Open-source multi-agent scientific intelligence and execution platform.",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=_lifespan,
 )
 
@@ -83,7 +83,7 @@ class NoveltyCheckRequest(BaseModel):
 
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "aqdi-scientia", "version": "0.1.0"}
+    return {"status": "ok", "service": "aqdi-scientia", "version": "0.2.0"}
 
 
 @app.get("/api/v1/agents")
