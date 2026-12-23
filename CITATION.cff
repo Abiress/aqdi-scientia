@@ -1,11 +1,24 @@
 cff-version: 1.2.0
-message: "If you use AQDI Scientia in your research, please cite it using this metadata."
-title: "AQDI Scientia: The Open Scientific Agent Ecosystem"
+message: "If you use AQDI Scientia, its 100 scientific agents, 500 agent skills, or AI co-scientist workflows in your research, please cite it using this metadata."
+title: "AQDI Scientia: The Open Scientific Agent & AI Co-Scientist Ecosystem"
+abstract: "An open-source, model-independent, multi-agent scientific intelligence and execution platform featuring 100 specialised scientific agents, 500 executable Agent Skills across 20 disciplines, sandboxed computation, and a 9-tier scientific integrity and provenance engine."
 authors:
   - family-names: "Maheshwari"
     given-names: "Abir"
     affiliation: "AQDI — Artificial Quantum Dyson Intelligence"
 repository-code: "https://github.com/Abiress/aqdi-scientia"
+url: "https://github.com/Abiress/aqdi-scientia"
 license: Apache-2.0
 version: "0.1.0"
 date-released: "2026-12-23"
+keywords:
+  - "ai-co-scientist"
+  - "scientific-agents"
+  - "agent-skills"
+  - "multi-agent-systems"
+  - "reproducible-science"
+  - "computational-science"
+  - "open-science"
+  - "scientific-verification"
+  - "model-independent-ai"
+  - "aqdi-scientia"
